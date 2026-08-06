@@ -1,21 +1,34 @@
+import Image from 'next/image';
+
+const PRODUCT_DEMO_URL = 'https://markit-app-mocha.vercel.app/demo';
+
 export default function Header() {
   return (
-    <header className="sticky top-0 z-40 border-b border-feria-line/70 bg-feria-cream/82 backdrop-blur-xl">
-      <div className="container-page flex h-20 items-center justify-between gap-6">
-        <a href="#top" className="flex items-center gap-3">
-          <img src="/logo.svg" alt="Féria 出攤筆記" className="h-10 w-10" />
-          <div className="leading-tight">
-            <p className="font-display text-xl font-semibold tracking-[-0.03em] text-feria-olive">Féria</p>
-            <p className="text-xs font-semibold tracking-[0.18em] text-feria-taupe">出攤筆記</p>
-          </div>
+    <header className="site-header">
+      <div className="container-page header-inner">
+        <a href="#top" className="brand-link" aria-label="回到 Féria 首頁">
+          <Image src="/logo.svg" alt="" width={38} height={38} className="brand-logo" priority />
+          <span>
+            <strong>Féria</strong>
+            <small>出攤筆記</small>
+          </span>
         </a>
-        <nav className="hidden items-center gap-10 text-sm font-semibold text-feria-muted md:flex">
-          <a href="#about" className="transition hover:text-feria-olive">關於 Féria</a>
-          <a href="#features" className="transition hover:text-feria-olive">功能預告</a>
-          <a href="#status" className="transition hover:text-feria-olive">內測資訊</a>
+
+        <nav className="primary-nav" aria-label="主要導覽">
+          <a href="#product">產品</a>
+          <a href="#features">功能</a>
+          <a href="#plans">方案</a>
+          <a href="#roadmap">進度</a>
+          <a href="#vision">未來</a>
         </nav>
-        <a href="#waitlist" className="rounded-2xl bg-feria-olive px-5 py-3 text-sm font-semibold text-feria-cream shadow-card transition hover:-translate-y-0.5 hover:bg-feria-oliveSoft">
-          加入內測名單
+
+        <a
+          href={PRODUCT_DEMO_URL}
+          target="_blank"
+          rel="noreferrer"
+          className="button button-primary header-cta"
+        >
+          查看公開展示
         </a>
       </div>
     </header>

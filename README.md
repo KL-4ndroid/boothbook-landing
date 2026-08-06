@@ -1,44 +1,42 @@
-# Féria｜出攤筆記 Landing Page
+# Féria Landing Page
 
-這是 **Féria｜出攤筆記** 的產品發布前預告首頁，使用 Next.js 與 Tailwind CSS 建置，適合部署到 Vercel。
+Féria｜出攤筆記的官方產品落地頁，使用 Next.js 14 與 Tailwind CSS。
 
-## 品牌定位
+## 目前公開敘事
 
-Féria｜出攤筆記，是 **獨立品牌的市集經營筆記**。目前這不是正式 App，而是 Coming Soon Landing Page，用來在正式版發布前建立期待感、社群導流與內測招募。
+- 產品定位：為市集品牌打造的營運工具。
+- 核心流程：現場紀錄、收攤整理、可信分析、團隊協作。
+- 訂閱方向：Free、Pro、Team；正式價格尚未公開。
+- 發布順序：iOS App Store 與 Google Play 訂閱優先，Web 綠界定期訂閱延後。
+- 權限原則：訂閱綁定 Féria 帳號，而非單一裝置。
+- 長期願景：能孕育小品牌商務網路的平台；媒合與公開資料能力尚未上線。
 
-## 頁面區塊
+落地頁不得把商店訂閱、Web 付款、媒合平台、照片 Production runtime 或候選價格描述成已正式提供。
 
-- Hero 首屏：產品名稱、核心標語與產品預覽
-- 痛點共鳴：獨立品牌與市集攤主常見的紀錄困擾
-- 功能預告：市集場次、商品銷售、營收成本、出攤回顧
-- 開發進度：產品設計中、內測版本準備中、即將開放試用
-- CTA 區塊：追蹤 Instagram / Threads 或等待名單
+## 產品畫面
+
+`public/screenshots/` 內的圖片擷取自 Féria 主專案公開 demo，使用虛構資料：
+
+- `feria-home-desktop.png`
+- `feria-home-mobile.png`
+- `feria-analytics-desktop.png`
+
+更新圖片時應從 canonical 公開 demo 擷取，不得使用真實帳號或客戶資料。
 
 ## 本機開發
 
-```bash
-npm install
-npm run dev
+```powershell
+npm.cmd install
+npm.cmd run dev
 ```
 
-開啟 http://localhost:3000 查看網站。
+預設網址：`http://localhost:3000`
 
-## 建置
+## 驗證
 
-```bash
-npm run build
-npm run start
+```powershell
+npm.cmd run lint
+npm.cmd run build
 ```
 
-## 部署到 Vercel
-
-1. 在 Vercel 建立 New Project。
-2. 匯入此 GitHub repository。
-3. Framework Preset 選擇 Next.js。
-4. 按 Deploy 完成部署。
-
-## 後續可調整項目
-
-- 將 CTA 連結替換成正式 Instagram / Threads / 等待名單表單
-- 增加真實 App 截圖或 Demo 影片
-- 正式版接近上線時再新增 pricing、features、privacy、terms 等頁面
+正式提交前應再檢查 desktop 與 mobile viewport、水平溢位、console error、連結與唯一 `main` landmark。

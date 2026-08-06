@@ -1,50 +1,40 @@
-import AppPreview from './AppPreview';
+import Image from 'next/image';
+
+const PRODUCT_DEMO_URL = 'https://markit-app-mocha.vercel.app/demo';
 
 export default function Hero() {
   return (
-    <section id="top" className="feria-noise relative py-16 md:py-24">
-      <div className="container-page relative z-10 grid items-center gap-14 lg:grid-cols-[0.9fr_1.1fr]">
-        <div>
-          <div className="feria-brand-card mb-8 inline-flex max-w-full items-center gap-4 rounded-[2rem] px-4 py-3 pr-5">
-            <img src="/logo.svg" alt="Féria 出攤筆記" className="h-12 w-12 shrink-0" />
-            <div className="min-w-0 leading-tight">
-              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <p className="feria-wordmark font-display text-3xl font-semibold md:text-4xl">Féria</p>
-                <span className="hidden h-8 w-px bg-feria-line sm:inline-block" />
-                <p className="text-base font-semibold tracking-[0.18em] text-feria-olive md:text-lg">出攤筆記</p>
-              </div>
-              <p className="mt-1 text-xs font-semibold tracking-[0.2em] text-feria-taupe">獨立品牌的市集經營筆記</p>
-            </div>
+    <section id="top" className="hero-section" aria-labelledby="hero-title">
+      <div className="hero-media">
+        <Image
+          src="/screenshots/feria-home-desktop.png"
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+        />
+      </div>
+      <div className="hero-overlay" />
+
+      <div className="container-page hero-content">
+        <div className="hero-copy">
+          <div className="status-row" aria-label="目前產品狀態">
+            <span>Web 上架準備中</span>
+            <span>iOS / Android 優先</span>
           </div>
-
-          <div className="mb-7 flex flex-wrap items-center gap-3 text-sm font-semibold text-feria-muted">
-            <span className="rounded-full bg-feria-paper px-4 py-2 text-feria-olive">FÉRIA NOTEBOOK</span>
-            <span className="h-1.5 w-1.5 rounded-full bg-feria-taupe" />
-            <span>內測準備中</span>
-          </div>
-
-          <h1 className="feria-title max-w-xl font-display text-5xl font-semibold leading-tight text-feria-olive md:text-6xl">
-            每一次出攤，
-            <span className="mt-2 block text-feria-moss">都值得被溫柔記錄。</span>
-          </h1>
-
-          <p className="feria-copy mt-6 max-w-xl text-lg font-medium">
-            Féria｜出攤筆記，是為獨立品牌與市集攤主設計的經營筆記工具。記錄市集、商品、成本與成果，讓你不只是努力出攤，也能慢慢看懂自己的品牌。
+          <p className="eyebrow eyebrow-light">MARKET BRAND OPERATING SYSTEM</p>
+          <h1 id="hero-title">Féria｜出攤筆記</h1>
+          <p className="hero-lead">
+            為市集品牌打造的營運工具。從現場快速記錄，到收攤後看懂市集、商品與成本，
+            讓每一次出攤都留下下一次更好的依據。
           </p>
-
-          <div className="mt-9 flex flex-col gap-4 sm:flex-row">
-            <a href="#waitlist" className="inline-flex items-center justify-center rounded-2xl bg-feria-olive px-7 py-4 font-semibold text-feria-cream shadow-card transition hover:-translate-y-0.5 hover:bg-feria-oliveSoft">
-              加入內測名單
-            </a>
-            <a href="#features" className="inline-flex items-center justify-center rounded-2xl border border-feria-line bg-feria-cream px-7 py-4 font-semibold text-feria-olive shadow-card transition hover:-translate-y-0.5 hover:border-feria-taupe">
-              先看功能方向
+          <div className="hero-actions">
+            <a href="#features" className="button button-light">了解目前功能</a>
+            <a href={PRODUCT_DEMO_URL} target="_blank" rel="noreferrer" className="text-link text-link-light">
+              開啟公開展示 <span aria-hidden="true">↗</span>
             </a>
           </div>
-
-          <p className="mt-8 text-sm font-semibold text-feria-muted">記錄市集、商品、成本與成果，讓每一次出攤都成為品牌成長的線索。</p>
         </div>
-
-        <AppPreview />
       </div>
     </section>
   );

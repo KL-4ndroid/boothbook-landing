@@ -1,44 +1,59 @@
-const features = [
-  {
-    label: '01',
-    title: '市集場次筆記',
-    description: '記錄日期、地點、攤費、天氣、人流與心得，讓每一場市集都有完整回顧。',
-  },
-  {
-    label: '02',
-    title: '商品銷售表現',
-    description: '看出哪些商品熱賣、哪些商品需要調整，補貨與開發新品更有方向。',
-  },
-  {
-    label: '03',
-    title: '營收與成本整理',
-    description: '不用再靠手寫本、Excel 或手機備忘錄東拼西湊。',
-  },
-  {
-    label: '04',
-    title: '出攤後回顧',
-    description: '把每一次出攤變成下一次決策的依據，慢慢看懂自己的品牌。',
-  },
+import AppPreview from './AppPreview';
+
+const recordFeatures = [
+  '市集場次、攤費、租借與抽成',
+  '商品、價格、成本、庫存與分類',
+  '快速成交、手動總額與互動紀錄',
+  '文字資料雲端同步與本機離線暫存',
+];
+
+const decisionFeatures = [
+  '單場基本分析與復盤',
+  '跨場市集比較與再參加建議',
+  '商品排行、補貨與成本壓力提示',
+  '週／月結算報告與設計版 PDF',
 ];
 
 export default function FeaturePreview() {
   return (
-    <section id="features" className="bg-feria-paperSoft py-18 md:py-24">
-      <div className="container-page">
-        <div className="mx-auto mb-12 max-w-2xl text-center">
-          <p className="feria-section-label">FÉRIA FEATURES</p>
-          <h2 className="feria-title mt-3 font-display text-3xl font-semibold md:text-4xl">未來，你可以用 Féria 記錄這些事</h2>
-          <p className="feria-copy mt-4 text-base font-medium">這不是一般記帳工具，而是為獨立品牌的出攤日常設計的市集經營筆記。</p>
+    <section id="features" className="section-band section-mist">
+      <div className="container-page feature-stack">
+        <div className="feature-row">
+          <div className="feature-copy">
+            <p className="eyebrow">01 / RECORD</p>
+            <h2>忙碌現場，先把重要的事記下來。</h2>
+            <p>
+              Free 版本保留最核心、最實用的市集營運紀錄，不用先付費才能完成一場出攤。
+              照片與其他高成本能力則依方案與正式開放狀態提供。
+            </p>
+            <ul className="feature-list">
+              {recordFeatures.map((feature) => <li key={feature}>{feature}</li>)}
+            </ul>
+          </div>
+          <AppPreview
+            src="/screenshots/feria-home-desktop.png"
+            alt="Féria 今日首頁，顯示進行中的市集與近期場次"
+            caption="最新版公開展示資料，不含真實品牌或客戶資訊。"
+          />
         </div>
 
-        <div className="grid gap-5 md:grid-cols-2">
-          {features.map((feature) => (
-            <article key={feature.label} className="group rounded-3xl border border-feria-line bg-feria-cream p-7 shadow-card transition hover:-translate-y-0.5 hover:border-feria-taupe/60">
-              <div className="mb-5 inline-flex rounded-full bg-feria-olive/10 px-4 py-2 text-sm font-semibold text-feria-olive">{feature.label}</div>
-              <h3 className="text-2xl font-semibold text-feria-ink">{feature.title}</h3>
-              <p className="feria-copy mt-4 text-base font-medium">{feature.description}</p>
-            </article>
-          ))}
+        <div className="feature-row feature-row-reverse">
+          <div className="feature-copy">
+            <p className="eyebrow">02 / UNDERSTAND</p>
+            <h2>付費的價值，是幫你做出下一個決定。</h2>
+            <p>
+              Pro 與 Team 聚焦決策價值，不只是增加圖表。分析會同時說明資料可靠度；
+              當紀錄不足時，Féria 會誠實限制結論，而不是製造看似精準的答案。
+            </p>
+            <ul className="feature-list">
+              {decisionFeatures.map((feature) => <li key={feature}>{feature}</li>)}
+            </ul>
+          </div>
+          <AppPreview
+            src="/screenshots/feria-analytics-desktop.png"
+            alt="Féria 分析頁，顯示資料可靠度與市集行動建議"
+            caption="分析建議會隨資料完整度調整信心與可用範圍。"
+          />
         </div>
       </div>
     </section>
