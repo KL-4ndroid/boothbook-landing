@@ -35,6 +35,7 @@ function ProductScreen({ src, alt, className = '', priority = false, sizes = '(m
         height={826}
         sizes={sizes}
         priority={priority}
+        quality={90}
       />
     </div>
   );
@@ -89,7 +90,7 @@ export default function Home() {
               <div className="hero-orbit orbit-one" aria-hidden="true" />
               <div className="hero-orbit orbit-two" aria-hidden="true" />
               <ProductScreen
-                src="/product/home.png"
+                src="/product/home@3x.png"
                 alt="Féria 首頁顯示今日營運重點與正在進行的夏日手作散步市集"
                 className="hero-phone"
                 priority
@@ -130,7 +131,7 @@ export default function Home() {
             <div className="device-stage live-stage reveal">
               <div className="stage-label stage-label-top"><span>營業中</span> 今天的數字，持續累積</div>
               <ProductScreen
-                src="/product/live-mode.png"
+                src="/product/live-mode@3x.png"
                 alt="營業模式顯示今日營業額、成交數、待補照片與快速成交入口"
               />
               <div className="metric-card metric-revenue"><small>今日營業額</small><strong>NT$ 4,860</strong></div>
@@ -155,12 +156,12 @@ export default function Home() {
             </div>
             <div className="device-stage sale-stage reveal">
               <ProductScreen
-                src="/product/quick-sale.png"
+                src="/product/quick-sale@3x.png"
                 alt="快速成交鍵盤輸入新台幣 480 元並選擇付款方式"
                 className="sale-phone-front"
               />
               <ProductScreen
-                src="/product/recent-sales.png"
+                src="/product/recent-sales@3x.png"
                 alt="完成成交後，最近紀錄立即顯示剛剛的交易"
                 className="sale-phone-back"
               />
@@ -185,12 +186,12 @@ export default function Home() {
             </div>
             <div className="notes-stage reveal">
               <ProductScreen
-                src="/product/market-review.png"
+                src="/product/market-review@3x.png"
                 alt="單場市集回顧顯示營業額、估計淨利、成交與營運表現"
                 className="notes-phone-main"
               />
               <ProductScreen
-                src="/product/market-notes.png"
+                src="/product/market-notes@3x.png"
                 alt="市集筆記記下下午人潮與商品詢問觀察"
                 className="notes-phone-detail"
               />
@@ -203,7 +204,7 @@ export default function Home() {
             <div className="photos-visual reveal">
               <div className="photo-halo" aria-hidden="true" />
               <ProductScreen
-                src="/product/sale-photos.png"
+                src="/product/sale-photos@3x.png"
                 alt="成交照片記錄直接顯示售出的刺繡小花袋與成交金額 480 元"
                 className="photo-phone"
               />
@@ -231,15 +232,15 @@ export default function Home() {
           <div className="page-shell analysis-gallery reveal">
             <article className="analysis-card analysis-card-phone">
               <div><span>商品視角</span><h3>銷量、營收、利潤，各自看清楚。</h3></div>
-              <ProductScreen src="/product/product-analysis.png" alt="商品分析分別顯示銷量第一、營收第一與利潤第一" />
+              <ProductScreen src="/product/product-analysis@3x.png" alt="商品分析分別顯示銷量第一、營收第一與利潤第一" />
             </article>
             <article className="analysis-card analysis-card-summary">
               <div><span>整場視角</span><h3>多日市集，拆成每一天回看。</h3></div>
-              <Image src="/product/weekly-summary.jpg" alt="當週市集銷售總計與每日表現" width={616} height={762} sizes="(max-width: 760px) 92vw, 500px" />
+              <Image src="/product/weekly-summary@3x.png" alt="當週市集銷售總計與每日表現" width={616} height={762} sizes="(max-width: 760px) 92vw, 650px" quality={90} />
             </article>
             <article className="analysis-card analysis-card-detail">
               <div><span>單日視角</span><h3>每一筆成交，都有時間與付款方式。</h3></div>
-              <Image src="/product/daily-sales.jpg" alt="當日成交記錄列表顯示成交時間、金額與付款方式" width={627} height={747} sizes="(max-width: 760px) 92vw, 500px" />
+              <Image src="/product/daily-sales@3x.png" alt="當日成交記錄列表顯示成交時間、金額與付款方式" width={627} height={747} sizes="(max-width: 760px) 92vw, 650px" quality={90} />
             </article>
           </div>
         </section>
@@ -256,11 +257,11 @@ export default function Home() {
             </div>
             <div className="team-cards reveal">
               <figure className="team-card team-card-left">
-                <Image src="/product/daily-sales.jpg" alt="單日完整成交明細" width={627} height={747} />
+                <Image src="/product/daily-sales@3x.png" alt="單日完整成交明細" width={627} height={747} sizes="(max-width: 760px) 76vw, 420px" quality={90} />
                 <figcaption>完整成交明細</figcaption>
               </figure>
               <figure className="team-card team-card-right">
-                <Image src="/product/sale-photos.png" alt="同一場市集中的成交照片記錄" width={382} height={826} />
+                <Image src="/product/sale-photos@3x.png" alt="同一場市集中的成交照片記錄" width={382} height={826} sizes="(max-width: 760px) 58vw, 360px" quality={90} />
                 <figcaption>成交照片仍留在同一場市集</figcaption>
               </figure>
             </div>
