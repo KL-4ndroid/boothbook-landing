@@ -89,7 +89,7 @@ export default function Home() {
             </div>
             <picture className="hero-media">
               <source media="(max-width: 640px)" srcSet="/screenshots/feria-home-mobile.png" />
-              <Image src="/screenshots/feria-home-desktop.png" alt="Féria 首頁工作台，以範例資料呈現今日市集、待處理事項與近期營運摘要" width={1440} height={900} sizes="(max-width: 640px) 92vw, (max-width: 1100px) 56vw, 690px" priority />
+              <Image src="/screenshots/feria-home-desktop.png" alt="Féria 首頁工作台，以範例資料呈現今日市集、待處理事項與近期營運摘要" width={1440} height={900} sizes="(max-width: 640px) 92vw, (max-width: 1100px) 56vw, 690px" quality={90} priority />
             </picture>
           </div>
         </section>
@@ -115,7 +115,7 @@ export default function Home() {
 
         <section className="proof-section section-band" aria-labelledby="proof-title">
           <div className="page-shell proof-heading"><p className="section-eyebrow">PRODUCT PROOF</p><h2 id="proof-title">不是多一份記錄，<br />是把一場市集重新接起來。</h2></div>
-          {productProofs.map((proof) => <article className="page-shell proof-row" key={proof.title}><div className="proof-copy"><p className="proof-index">{proof.index}</p><h3>{proof.title}</h3><p>{proof.description}</p><ul>{proof.points.map((point) => <li key={point}>{point}</li>)}</ul></div><div className="product-frame"><Image src={proof.image} alt={proof.alt} width={1146} height={2478} sizes="(max-width: 760px) 92vw, (max-width: 1100px) 52vw, 610px" /></div></article>)}
+          {productProofs.map((proof) => <article className="page-shell proof-row" key={proof.title}><div className="proof-copy"><p className="proof-index">{proof.index}</p><h3>{proof.title}</h3><p>{proof.description}</p><ul>{proof.points.map((point) => <li key={point}>{point}</li>)}</ul></div><div className="product-frame"><Image src={proof.image} alt={proof.alt} width={1146} height={2478} sizes="(max-width: 760px) 92vw, (max-width: 1100px) 52vw, 610px" quality={90} /></div></article>)}
         </section>
 
         <section id="demo" className="demo-theatre section-band" aria-labelledby="demo-title">
@@ -127,7 +127,7 @@ export default function Home() {
 
         <section className="supporting-section section-band" aria-labelledby="supporting-title">
           <div className="page-shell"><p className="section-eyebrow">MORE CONTEXT, SAME MARKET</p><h2 id="supporting-title">有些現場資訊，<br />值得和成交一起留下來。</h2>
-            <div className="supporting-grid"><article><Image src="/product/sale-photos.png" alt="Féria 成交照片畫面，以照片對照實際售出的商品與成交金額" width={382} height={826} sizes="(max-width: 760px) 92vw, 48vw" /><div><h3>商品名字不一定記得住，照片會。</h3><p>一筆成交可以同時留下當下實際售出的商品照片。</p></div></article><article className="team-support"><div><p className="section-eyebrow">TEAM</p><h3>夥伴共同記錄，品牌擁有者掌握完整市集資料。</h3><p>Team 可共同協助現場銷售與記錄；目前不提供依夥伴拆分個別銷售業績。</p></div></article></div>
+            <div className="supporting-grid"><article><Image src="/product/sale-photos@3x.png" alt="Féria 成交照片設定畫面，可為新市集預設成交後需要補拍照片" width={1146} height={2478} sizes="(max-width: 760px) 92vw, 48vw" quality={90} /><div><h3>商品名字不一定記得住，照片會。</h3><p>一筆成交可以同時留下當下實際售出的商品照片。</p></div></article><article className="team-support"><div><p className="section-eyebrow">TEAM</p><h3>夥伴共同記錄，品牌擁有者掌握完整市集資料。</h3><p>Team 可共同協助現場銷售與記錄；目前不提供依夥伴拆分個別銷售業績。</p></div></article></div>
           </div>
         </section>
 
