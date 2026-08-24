@@ -30,24 +30,27 @@ const productProofs = [
     title: '現場不用切來切去',
     description: '營業額、成交、現場互動與最近記錄，都留在正在進行的同一場市集。',
     points: ['快速輸入成交金額', '留下付款方式', '完成後立刻回到最近記錄'],
-    image: '/product/live-mode@3x.png',
+    image: '/product/live-mode-feria@3x.png',
     alt: 'Féria 營業模式畫面，集中顯示本場營業額、成交數與最近現場紀錄',
+    crop: 'live',
   },
   {
     index: '02',
     title: '收攤後，不只剩下營業額',
     description: '保留這場市集的營運表現、筆記與成交照片，讓下次準備有依據。',
     points: ['回看營運表現', '記下現場觀察', '用照片辨認實際售出商品'],
-    image: '/product/market-review@3x.png',
+    image: '/product/market-review-feria@3x.png',
     alt: 'Féria 單場市集回顧畫面，顯示營業額、成交與營運表現',
+    crop: 'review',
   },
   {
     index: '03',
     title: '最常賣的，不一定最賺',
     description: '把銷量、營收與利潤分開理解；資料不足時，也清楚說明目前不能下結論。',
     points: ['從商品角度比較', '從整場市集回顧', '查看單日成交明細'],
-    image: '/product/product-analysis@3x.png',
+    image: '/product/product-analysis-feria@3x.png',
     alt: 'Féria 商品分析畫面，分別呈現銷量、營收與利潤表現',
+    crop: 'analysis',
   },
 ];
 
@@ -88,7 +91,7 @@ export default function Home() {
               <p className="demo-note">範例資料 · 不需註冊 · 可直接操作</p>
             </div>
             <picture className="hero-media">
-              <source media="(max-width: 640px)" srcSet="/screenshots/feria-home-mobile.png" />
+              <source media="(max-width: 640px)" srcSet="/screenshots/feria-home-mobile-current.png" />
               <Image src="/screenshots/feria-home-desktop.png" alt="Féria 首頁工作台，以範例資料呈現今日市集、待處理事項與近期營運摘要" width={1440} height={900} sizes="(max-width: 640px) 92vw, (max-width: 1100px) 56vw, 690px" quality={90} priority />
             </picture>
           </div>
@@ -115,7 +118,7 @@ export default function Home() {
 
         <section className="proof-section section-band" aria-labelledby="proof-title">
           <div className="page-shell proof-heading"><p className="section-eyebrow">PRODUCT PROOF</p><h2 id="proof-title">不是多一份記錄，<br />是把一場市集重新接起來。</h2></div>
-          {productProofs.map((proof) => <article className="page-shell proof-row" key={proof.title}><div className="proof-copy"><p className="proof-index">{proof.index}</p><h3>{proof.title}</h3><p>{proof.description}</p><ul>{proof.points.map((point) => <li key={point}>{point}</li>)}</ul></div><div className="product-frame"><Image src={proof.image} alt={proof.alt} width={1146} height={2478} sizes="(max-width: 760px) 92vw, (max-width: 1100px) 52vw, 610px" quality={90} /></div></article>)}
+          {productProofs.map((proof) => <article className="page-shell proof-row" key={proof.title}><div className="proof-copy"><p className="proof-index">{proof.index}</p><h3>{proof.title}</h3><p>{proof.description}</p><ul>{proof.points.map((point) => <li key={point}>{point}</li>)}</ul></div><div className={`product-frame product-frame-${proof.crop}`}><Image src={proof.image} alt={proof.alt} width={1146} height={2478} sizes="(max-width: 760px) 92vw, (max-width: 1100px) 52vw, 700px" quality={90} /></div></article>)}
         </section>
 
         <section id="demo" className="demo-theatre section-band" aria-labelledby="demo-title">
@@ -127,7 +130,7 @@ export default function Home() {
 
         <section className="supporting-section section-band" aria-labelledby="supporting-title">
           <div className="page-shell"><p className="section-eyebrow">MORE CONTEXT, SAME MARKET</p><h2 id="supporting-title">有些現場資訊，<br />值得和成交一起留下來。</h2>
-            <div className="supporting-grid"><article><Image src="/product/sale-photos@3x.png" alt="Féria 成交照片設定畫面，可為新市集預設成交後需要補拍照片" width={1146} height={2478} sizes="(max-width: 760px) 92vw, 48vw" quality={90} /><div><h3>商品名字不一定記得住，照片會。</h3><p>一筆成交可以同時留下當下實際售出的商品照片。</p></div></article><article className="team-support"><div><p className="section-eyebrow">TEAM</p><h3>夥伴共同記錄，品牌擁有者掌握完整市集資料。</h3><p>Team 可共同協助現場銷售與記錄；目前不提供依夥伴拆分個別銷售業績。</p></div></article></div>
+            <div className="supporting-grid"><article><Image src="/product/sale-photos-feria@3x.png" alt="Féria 最近成交照片，以照片對照實際售出商品、金額與成交時間" width={1146} height={2478} sizes="(max-width: 760px) 92vw, (max-width: 1100px) 52vw, 400px" quality={90} /><div><h3>商品名字不一定記得住，照片會。</h3><p>一筆成交可以同時留下當下實際售出的商品照片。</p></div></article><article className="team-support"><div><p className="section-eyebrow">TEAM</p><h3>夥伴共同記錄，品牌擁有者掌握完整市集資料。</h3><p>Team 可共同協助現場銷售與記錄；目前不提供依夥伴拆分個別銷售業績。</p></div></article></div>
           </div>
         </section>
 

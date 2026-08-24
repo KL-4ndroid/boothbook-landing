@@ -51,7 +51,8 @@ compete with the main interactive theatre.
   dashboard and does not sit behind the text.
 - The primary CTA opens the interactive theatre, and the secondary CTA moves to the
   market-day flow.
-- At 1440×900 and 390×844, the next section begins within the first viewport.
+- At 1440×900, 1024×768, 390×844, and 360×800, the identifiable `WHY FÉRIA`
+  eyebrow begins within the first viewport; an empty band alone is not a transition.
 - Header height is 70px on desktop and 64px on mobile.
 - There is exactly one `main` landmark and one `h1`.
 
@@ -82,6 +83,11 @@ characters onto their own line for scale alone.
   floating cards.
 - Product proof rows alternate image and copy on desktop and become a single column
   on mobile.
+- Product proof media uses a focused editorial frame: 760px high on desktop and
+  620px on mobile. The verified full source is contained inside that frame so the
+  key metrics and surrounding workflow remain readable without a presentation crop.
+- A focused presentation crop is only valid after the full source image is verified.
+  It must never conceal a zoomed, truncated, or compositionally incorrect source.
 
 ## Corners and Shadows
 
@@ -125,3 +131,12 @@ sticky header, all controls have visible focus, and mobile targets remain usable
 - Analysis must say when there is not enough data to draw a conclusion.
 - The only public conversion destination is the no-registration demo until a real
   signup or waitlist destination is approved.
+- Product `@3x` images must preserve the same CSS composition as their 382×826 1x
+  counterparts. Higher DPR may add pixels, but must not enlarge the interface.
+
+## Public Sharing Lines
+
+The homepage Hero line, `每一次出攤，都值得留下來。`, is the current campaign promise.
+The existing Open Graph artwork uses `把每一次出攤，收進日常裡。` as the evergreen sharing
+line. Both describe the same approved product position, so the OG artwork remains
+unchanged until a separately approved, production-quality replacement is available.

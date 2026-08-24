@@ -16,7 +16,11 @@ Féria｜出攤筆記的官方產品落地頁，使用 Next.js 與 Tailwind CSS�
 
 `public/screenshots/` 與 `public/product/` 內的圖片擷取自 Féria 主專案公開 demo，使用範例資料；首頁以 responsive 首頁畫面與三組真實產品證據為主要敘事素材。
 
-更新圖片時應從 canonical 公開 demo 擷取，不得使用真實帳號或客戶資料。
+更新圖片時應從 canonical 公開 demo 擷取，不得使用真實帳號或客戶資料。`@3x` 只能增加實體像素，必須與 `382×826` 的 1x 畫面保持相同 CSS 構圖；不得使用 CSS crop 掩飾放大、截斷或錯誤的來源素材。
+
+三組 Product Proof 會在來源逐張驗證完整後，使用各自的 focused editorial viewport 顯示關鍵營運資訊。
+
+Open Graph 圖的「把每一次出攤，收進日常裡。」作為 evergreen 分享主張；首頁 Hero 的「每一次出攤，都值得留下來。」是當前 campaign line。未有另行核准的高品質 OG 視覺前，保留現有圖像與如實 alt。
 
 ## 本機開發
 

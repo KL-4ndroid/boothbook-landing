@@ -173,7 +173,7 @@ function InteractiveDemoTheatreContent() {
                 type="button"
                 role="tab"
                 aria-selected={stage === item.id}
-                aria-controls={`demo-panel-${item.id}`}
+                aria-controls="demo-panel"
                 tabIndex={stage === item.id ? 0 : -1}
                 onClick={() => setStage(item.id)}
                 onKeyDown={(event) => handleTabKeyDown(event, index)}
@@ -190,7 +190,7 @@ function InteractiveDemoTheatreContent() {
         </div>
         <div
           className="demo-theatre-device"
-          id={`demo-panel-${stage}`}
+          id="demo-panel"
           role="tabpanel"
           aria-labelledby={`demo-tab-${stage}`}
           tabIndex={0}
@@ -243,7 +243,7 @@ function MiniNav({ active }) {
   return (
     <nav className="demo-mini-nav" aria-label="切換互動 Demo 階段">
       {items.map(([id, icon, label]) => (
-        <button key={id} type="button" data-active={active === id} onClick={() => goToStage(id)}>
+        <button key={id} type="button" data-active={active === id} aria-current={active === id ? 'step' : undefined} onClick={() => goToStage(id)}>
           <span aria-hidden="true">{icon}</span><small>{label}</small>
         </button>
       ))}
@@ -399,9 +399,9 @@ function MarketsPhoneContent() {
           </form>
         ) : (
           <>
-            <div className="demo-market-tabs" role="tablist" aria-label="市集工作階段">
+            <div className="demo-market-tabs" role="group" aria-label="篩選市集工作階段">
               {[['active', '進行中'], ['preparing', '待準備'], ['ended', '已結束']].map(([id, label]) => (
-                <button key={id} type="button" role="tab" aria-selected={filter === id} onClick={() => setFilter(id)}>{label}<span>{groups[id].length}</span></button>
+                <button key={id} type="button" aria-pressed={filter === id} onClick={() => setFilter(id)}>{label}<span>{groups[id].length}</span></button>
               ))}
             </div>
             <button className="demo-add-market" type="button" onClick={() => setFormOpen(true)}><span>＋</span><strong>新增下一場市集</strong><small>日期、時間、地點與成本一起準備</small></button>
@@ -444,8 +444,8 @@ function LivePhoneContent() {
     <PhoneFrame label="可操作的營業模式">
       <div className="demo-phone-page demo-live-page">
         <DemoHeader eyebrow="夏日手作散步市集" title="營業模式" />
-        <div className="demo-work-tabs" role="tablist" aria-label="市集工作區">
-          {[['live', '現場'], ['review', '回顧'], ['manage', '管理']].map(([id, label]) => <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)}>{label}</button>)}
+        <div className="demo-work-tabs" role="group" aria-label="切換市集工作區">
+          {[['live', '現場'], ['review', '回顧'], ['manage', '管理']].map(([id, label]) => <button key={id} type="button" aria-pressed={tab === id} onClick={() => setTab(id)}>{label}</button>)}
         </div>
         <section className="demo-summary-card">
           <StatusDot>營業中</StatusDot><small>{activeMarket.time}</small>
@@ -515,7 +515,7 @@ export function ReviewPhone() {
     <PhoneFrame label="可操作的市集回顧與筆記">
       <div className="demo-phone-page demo-review-page">
         <DemoHeader eyebrow="一場一場，好好經營" title="單場回顧" />
-        <div className="demo-work-tabs" role="tablist" aria-label="回顧內容"><button type="button" role="tab" aria-selected={tab === 'summary'} onClick={() => setTab('summary')}>營運表現</button><button type="button" role="tab" aria-selected={tab === 'notes'} onClick={() => setTab('notes')}>市集筆記</button></div>
+        <div className="demo-work-tabs" role="group" aria-label="切換回顧內容"><button type="button" aria-pressed={tab === 'summary'} onClick={() => setTab('summary')}>營運表現</button><button type="button" aria-pressed={tab === 'notes'} onClick={() => setTab('notes')}>市集筆記</button></div>
         <section className="demo-summary-card"><StatusDot>營業中</StatusDot><small>{activeMarket.time}</small><strong>總營業額</strong><h3>{money(activeMarket.revenue)}</h3><div><span>估計淨利<b>{money(Math.round(activeMarket.revenue * .48))}</b></span><span>成交<b>{activeMarket.deals}</b></span></div></section>
         {tab === 'summary' ? <section className="demo-performance-grid"><article><span>互動</span><strong>{activeMarket.interactions}</strong></article><article><span>轉換率</span><strong>{conversion}%</strong></article><p>完成成交後，這裡會立刻反映今天最新的數字。</p></section> : <section className="demo-large-note"><span>現場營運中</span><h4>市集筆記</h4><p>{activeMarket.note}</p><small>有些事不會出現在數字裡，但值得和這一場一起留下來。</small></section>}
         <MiniNav active="review" />
@@ -554,7 +554,7 @@ export function AnalysisPhone() {
       <div className="demo-phone-page demo-analysis-page">
         <DemoHeader eyebrow="營運決策" title="分析" />
         <div className="demo-analysis-range" aria-label="分析範圍">{[['all', '全部'], ['recent', '最近 3 場'], ['single', '單一市集']].map(([id, label]) => <button key={id} type="button" aria-pressed={range === id} onClick={() => setRange(id)}>{label}</button>)}</div>
-        <div className="demo-work-tabs" role="tablist" aria-label="分析內容"><button type="button" role="tab" aria-selected={tab === 'summary'} onClick={() => setTab('summary')}>摘要</button><button type="button" role="tab" aria-selected={tab === 'products'} onClick={() => setTab('products')}>商品</button></div>
+        <div className="demo-work-tabs" role="group" aria-label="切換分析內容"><button type="button" aria-pressed={tab === 'summary'} onClick={() => setTab('summary')}>摘要</button><button type="button" aria-pressed={tab === 'products'} onClick={() => setTab('products')}>商品</button></div>
         {tab === 'products' ? <><div className="demo-product-highlights">{productHighlights.map((item) => <article key={item.label} data-tone={item.tone}><span>{item.label}</span><strong>{item.value}</strong><small>{item.detail}</small></article>)}</div><section className="demo-insight-lock"><span>資料持續累積</span><h4>商品搭配分析還需要更多資料</h4><p>目前範圍 11 場，累積至 15 場即可解鎖更進一步的組合觀察。</p></section></> : <><section className="demo-total-card"><span>已結束市集總營收</span><strong>{money(totalRevenue)}</strong><small>依照目前選擇範圍計算</small></section><div className="demo-mini-bars">{visibleMarkets.slice(0, 5).map((market) => <div key={market.id}><span>{market.name}</span><i style={{ '--bar': `${Math.min(100, Math.max(18, Math.round(market.revenue / 200)))}%` }} /><b>{money(market.revenue)}</b></div>)}</div></>}
       </div>
     </PhoneFrame>
@@ -568,7 +568,7 @@ export function TeamPhone() {
     <PhoneFrame label="可操作的 Team 共同紀錄">
       <div className="demo-phone-page demo-team-page">
         <DemoHeader eyebrow="一起顧好現場" title="Team" />
-        <div className="demo-work-tabs" role="tablist" aria-label="Team 資料"><button type="button" role="tab" aria-selected={tab === 'members'} onClick={() => setTab('members')}>成員</button><button type="button" role="tab" aria-selected={tab === 'records'} onClick={() => setTab('records')}>成交紀錄</button><button type="button" role="tab" aria-selected={tab === 'photos'} onClick={() => setTab('photos')}>成交照片</button></div>
+        <div className="demo-work-tabs" role="group" aria-label="切換 Team 資料"><button type="button" aria-pressed={tab === 'members'} onClick={() => setTab('members')}>成員</button><button type="button" aria-pressed={tab === 'records'} onClick={() => setTab('records')}>成交紀錄</button><button type="button" aria-pressed={tab === 'photos'} onClick={() => setTab('photos')}>成交照片</button></div>
         {tab === 'members' && <section className="demo-members"><p>這一場的夥伴</p>{teamMembers.map((member, index) => <article key={member}><span>{index === 0 ? '葵' : '妳'}</span><div><strong>{member}</strong><small>{index === 0 ? '協助現場銷售與紀錄' : '掌握完整市集紀錄'}</small></div></article>)}<div className="demo-team-boundary">共同完成現場工作；不拆分個別夥伴業績。</div></section>}
         {tab === 'records' && <section className="demo-recent-card"><h4>完整成交明細</h4>{activities.filter((activity) => activity.type === 'sale').slice(0, 5).map((activity) => <article key={activity.id}><strong>{activity.label}</strong><small>{activity.time}・{activity.detail}</small></article>)}</section>}
         {tab === 'photos' && <div className="demo-team-photo-grid">{sales.filter((sale) => sale.photo).map((sale) => <article key={sale.id}><Image src={sale.photo} alt={sale.product} width={240} height={180} style={{ width: '100%', height: 'auto' }} /><strong>{sale.product}</strong><small>{money(sale.amount)}</small></article>)}</div>}
