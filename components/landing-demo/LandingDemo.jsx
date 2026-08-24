@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { createContext, useContext, useMemo, useReducer, useState } from 'react';
+import { createContext, useContext, useMemo, useReducer, useRef, useState } from 'react';
 
 import {
   initialActivities,
@@ -12,6 +12,14 @@ import {
 } from './demo-data';
 
 const DemoContext = createContext(null);
+const TheatreContext = createContext(null);
+
+const theatreStages = [
+  { id: 'markets', label: '安排', title: '先把下一場準備好', description: '建立一場範例市集，日期、地點與準備資訊會留在待準備列表。' },
+  { id: 'live', label: '現場', title: '把今天發生的事留在現場', description: '記錄一次停留詢問，互動數字與最近紀錄會同步更新。' },
+  { id: 'sale', label: '成交', title: '用足夠快的方式完成成交', description: '輸入 480、選擇付款方式，完成後再到現場與回顧看見更新。' },
+  { id: 'review', label: '回顧', title: '收攤後看見完整脈絡', description: '營業額、成交、互動與市集筆記，會反映剛才在其他階段留下的內容。' },
+];
 
 const money = (value) => `NT$${Number(value).toLocaleString('zh-TW')}`;
 
@@ -116,19 +124,101 @@ function useDemo() {
   return value;
 }
 
-function scrollToSection(id) {
-  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+function useTheatre() {
+  return useContext(TheatreContext);
+}
+
+function useTheatreNavigation() {
+  const theatre = useTheatre();
+  return (stage) => theatre?.setStage(stage);
+}
+
+export function InteractiveDemoTheatre() {
+  return (
+    <LandingDemoProvider>
+      <InteractiveDemoTheatreContent />
+    </LandingDemoProvider>
+  );
+}
+
+function InteractiveDemoTheatreContent() {
+  const [stage, setStage] = useState('markets');
+  const tabRefs = useRef([]);
+  const activeIndex = theatreStages.findIndex((item) => item.id === stage);
+  const activeStage = theatreStages[activeIndex];
+
+  const handleTabKeyDown = (event, index) => {
+    let nextIndex = index;
+    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') nextIndex = (index + 1) % theatreStages.length;
+    else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') nextIndex = (index - 1 + theatreStages.length) % theatreStages.length;
+    else if (event.key === 'Home') nextIndex = 0;
+    else if (event.key === 'End') nextIndex = theatreStages.length - 1;
+    else return;
+
+    event.preventDefault();
+    setStage(theatreStages[nextIndex].id);
+    tabRefs.current[nextIndex]?.focus();
+  };
+
+  return (
+    <TheatreContext.Provider value={{ stage, setStage }}>
+      <div className="demo-theatre-shell">
+        <div className="demo-theatre-controls">
+          <div className="demo-stage-tabs" role="tablist" aria-label="出攤體驗階段">
+            {theatreStages.map((item, index) => (
+              <button
+                key={item.id}
+                ref={(node) => { tabRefs.current[index] = node; }}
+                id={`demo-tab-${item.id}`}
+                type="button"
+                role="tab"
+                aria-selected={stage === item.id}
+                aria-controls={`demo-panel-${item.id}`}
+                tabIndex={stage === item.id ? 0 : -1}
+                onClick={() => setStage(item.id)}
+                onKeyDown={(event) => handleTabKeyDown(event, index)}
+              >
+                <span>{String(index + 1).padStart(2, '0')}</span>{item.label}
+              </button>
+            ))}
+          </div>
+          <div className="demo-stage-copy" aria-live="polite">
+            <p>{activeStage.label}</p>
+            <h3>{activeStage.title}</h3>
+            <p>{activeStage.description}</p>
+          </div>
+        </div>
+        <div
+          className="demo-theatre-device"
+          id={`demo-panel-${stage}`}
+          role="tabpanel"
+          aria-labelledby={`demo-tab-${stage}`}
+          tabIndex={0}
+        >
+          {stage === 'markets' && <MarketsPhone />}
+          {stage === 'live' && <LivePhone />}
+          {stage === 'sale' && <QuickSalePhone />}
+          {stage === 'review' && <ReviewPhone />}
+        </div>
+      </div>
+    </TheatreContext.Provider>
+  );
 }
 
 function DemoHeader({ eyebrow, title }) {
   const { resetDemo } = useDemo();
+  const theatre = useTheatre();
+  const reset = () => {
+    resetDemo();
+    theatre?.setStage('markets');
+  };
   return (
     <div className="demo-appbar">
       <div>
         <span>{eyebrow}</span>
         <strong>{title}</strong>
       </div>
-      <button type="button" onClick={resetDemo} aria-label="重新開始互動 Demo">重新開始</button>
+      <button type="button" onClick={reset} aria-label="重新開始互動 Demo">重新開始</button>
     </div>
   );
 }
@@ -143,17 +233,17 @@ function PhoneFrame({ label, children, className = '' }) {
 }
 
 function MiniNav({ active }) {
+  const goToStage = useTheatreNavigation();
   const items = [
-    ['top', '⌂', '今日'],
-    ['markets', '▣', '市集'],
+    ['markets', '▣', '安排'],
+    ['live', '⌂', '現場'],
     ['sale', '◇', '成交'],
-    ['analysis', '▥', '分析'],
-    ['team', '•••', '更多'],
+    ['review', '▥', '回顧'],
   ];
   return (
-    <nav className="demo-mini-nav" aria-label="Demo 主要導覽">
+    <nav className="demo-mini-nav" aria-label="切換互動 Demo 階段">
       {items.map(([id, icon, label]) => (
-        <button key={id} type="button" data-active={active === id} onClick={() => scrollToSection(id)}>
+        <button key={id} type="button" data-active={active === id} onClick={() => goToStage(id)}>
           <span aria-hidden="true">{icon}</span><small>{label}</small>
         </button>
       ))}
@@ -167,6 +257,7 @@ function StatusDot({ children }) {
 
 export function TodayPhone() {
   const { activeMarket, markets } = useDemo();
+  const goToStage = useTheatreNavigation();
   const nextMarket = markets.find((market) => market.status === 'preparing');
   return (
     <PhoneFrame label="可操作的今日工作台" className="hero-interactive-phone">
@@ -182,11 +273,11 @@ export function TodayPhone() {
           <h4>{activeMarket.name}</h4>
           <p>⌖ {activeMarket.location}</p>
           <p>◷ {activeMarket.time}</p>
-          <button type="button" onClick={() => scrollToSection('live')}>進入現場 <span>→</span></button>
+          <button type="button" onClick={() => goToStage('live')}>進入現場 <span>→</span></button>
         </section>
         <section className="demo-up-next">
           <div><span>接下來</span><strong>近期市集</strong></div>
-          <button type="button" onClick={() => scrollToSection('markets')}>查看全部 →</button>
+          <button type="button" onClick={() => goToStage('markets')}>查看全部 →</button>
           {nextMarket && <article><small>{nextMarket.date}</small><strong>{nextMarket.name}</strong><span>{nextMarket.location}</span></article>}
         </section>
         <MiniNav active="top" />
@@ -339,6 +430,7 @@ export function LivePhone() {
 
 function LivePhoneContent() {
   const { activeMarket, activities, recordInteraction } = useDemo();
+  const goToStage = useTheatreNavigation();
   const [tab, setTab] = useState('live');
   const [lastAction, setLastAction] = useState('');
 
@@ -366,7 +458,8 @@ function LivePhoneContent() {
           <section className="demo-recent-card"><h4>最近紀錄</h4>{activities.slice(0, 3).map((activity) => <article key={activity.id}><strong>{activity.label}</strong><small>{activity.time}・{activity.detail}</small></article>)}</section>
         </>}
         {tab === 'review' && <section className="demo-note-card"><div><span>互動</span><strong>{activeMarket.interactions}</strong></div><div><span>轉換率</span><strong>{conversion}%</strong></div><h4>市集筆記</h4><p>{activeMarket.note}</p></section>}
-        {tab === 'manage' && <section className="demo-manage-card"><h4>這一場已準備好</h4><p>營運時間、地點、成本與成交照片設定，都集中留在同一場市集。</p><button type="button" onClick={() => scrollToSection('markets')}>查看所有場次</button></section>}
+        {tab === 'manage' && <section className="demo-manage-card"><h4>這一場已準備好</h4><p>營運時間、地點、成本與成交照片設定，都集中留在同一場市集。</p><button type="button" onClick={() => goToStage('markets')}>查看所有場次</button></section>}
+        <MiniNav active="live" />
       </div>
     </PhoneFrame>
   );
@@ -408,6 +501,7 @@ function QuickSalePhoneContent() {
         <button type="button" className="demo-primary-action" disabled={!amount} onClick={complete}>✓ 完成成交 {money(amount)}</button>
         {success && <div className="demo-success-toast" role="status"><span>✓</span><strong>成交已留下來</strong><small>其他畫面的數字也同步更新了</small></div>}
         <section className="demo-recent-card"><h4>最近紀錄</h4>{activities.slice(0, 3).map((activity) => <article key={activity.id}><strong>{activity.label}</strong><small>{activity.time}・{activity.detail}</small></article>)}</section>
+        <MiniNav active="sale" />
       </div>
     </PhoneFrame>
   );
@@ -424,6 +518,7 @@ export function ReviewPhone() {
         <div className="demo-work-tabs" role="tablist" aria-label="回顧內容"><button type="button" role="tab" aria-selected={tab === 'summary'} onClick={() => setTab('summary')}>營運表現</button><button type="button" role="tab" aria-selected={tab === 'notes'} onClick={() => setTab('notes')}>市集筆記</button></div>
         <section className="demo-summary-card"><StatusDot>營業中</StatusDot><small>{activeMarket.time}</small><strong>總營業額</strong><h3>{money(activeMarket.revenue)}</h3><div><span>估計淨利<b>{money(Math.round(activeMarket.revenue * .48))}</b></span><span>成交<b>{activeMarket.deals}</b></span></div></section>
         {tab === 'summary' ? <section className="demo-performance-grid"><article><span>互動</span><strong>{activeMarket.interactions}</strong></article><article><span>轉換率</span><strong>{conversion}%</strong></article><p>完成成交後，這裡會立刻反映今天最新的數字。</p></section> : <section className="demo-large-note"><span>現場營運中</span><h4>市集筆記</h4><p>{activeMarket.note}</p><small>有些事不會出現在數字裡，但值得和這一場一起留下來。</small></section>}
+        <MiniNav active="review" />
       </div>
     </PhoneFrame>
   );

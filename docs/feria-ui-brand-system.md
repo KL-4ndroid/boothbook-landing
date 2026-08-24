@@ -1,11 +1,15 @@
 # Féria Landing Brand System
 
-Updated: 2026-08-06
+Updated: 2026-08-24
 
 ## Position
 
-Féria is a market-brand operating tool, not a generic bookkeeping app. The landing
-page should feel calm and trustworthy while showing real operational product screens.
+Féria is an operating tool made for market brands, not a generic bookkeeping app.
+The landing page should feel calm, useful, and trustworthy while showing real product
+screens and one continuous interactive demo.
+
+The page rhythm may learn from restrained editorial references, but Féria keeps its
+own palette, product truth, copy, screenshots, and interaction patterns.
 
 ## Palette
 
@@ -13,36 +17,111 @@ page should feel calm and trustworthy while showing real operational product scr
 | --- | --- | --- |
 | Ink | `#1D2925` | Primary text |
 | Forest | `#274B40` | Brand and primary actions |
-| Teal | `#547883` | Product/system status |
-| Mint | `#DCECE5` | Data and workflow support |
-| Sun | `#EDC66F` | Launch and long-term direction |
-| Coral | `#C66F58` | Attention and ordered details |
-| Canvas | `#F4F6F3` | Neutral page background |
-| White | `#FFFFFF` | Content bands |
+| Teal | `#547883` | Product status and flow support |
+| Mint | `#DCECE5` | Data and workflow backgrounds |
+| Sun | `#EDC66F` | Focus and small highlights |
+| Canvas | `#F4F6F3` | Main neutral background |
+| White | `#FFFFFF` | Editorial bands and product frames |
 
-The page must not return to a one-note cream, beige, or brown palette. Decorative
-gradient orbs and fabricated dashboard illustrations are not part of the current
-system.
+The visual balance is approximately 70% Canvas/White, 20% ink and forest, and 10%
+Mint, Teal, and Sun accents. Do not add large pink gradients or decorative light
+orbs. Empty space should carry more of the composition than decoration.
 
-## Layout
+## Information Rhythm
 
-- The first viewport uses a real Féria demo screenshot as full-bleed media with text
-  over it. The brand name is the `h1`.
-- The next section must remain visible at the bottom of common desktop and mobile
-  viewports.
-- Page sections are full-width bands. Cards are reserved for repeated subscription
-  plans and the framed product screenshot itself.
-- Corners use at most `8px`, except status pills and browser-window dots.
-- Typography uses fixed breakpoint sizes, not viewport-width font scaling.
-- There must be exactly one `main` landmark and one `h1`.
+The homepage follows one fixed story:
+
+1. Brand impression and product position.
+2. The operator's problem.
+3. The prepare-to-review market-day loop.
+4. Fit across three operating stages.
+5. Three real-screen product proofs.
+6. One shared-state interactive demo theatre.
+7. Short supporting features and plan direction.
+8. A final public-demo CTA.
+
+Do not restore parallel, full-height feature demos. Supporting capabilities must not
+compete with the main interactive theatre.
+
+## First Viewport
+
+- The `h1` combines an English display line with the Chinese brand promise in a
+  natural reading order. The Chinese copy still explains what the product is for.
+- A real responsive Féria home screenshot supports the copy; it is not a fabricated
+  dashboard and does not sit behind the text.
+- The primary CTA opens the interactive theatre, and the secondary CTA moves to the
+  market-day flow.
+- At 1440×900 and 390×844, the next section begins within the first viewport.
+- Header height is 70px on desktop and 64px on mobile.
+- There is exactly one `main` landmark and one `h1`.
+
+## Typography
+
+Typography uses fixed desktop, tablet, and mobile sizes rather than viewport-width
+scaling.
+
+| Element | Desktop | Tablet | Mobile |
+| --- | ---: | ---: | ---: |
+| Hero English display | 108px | 88px | 58px (52px at narrow mobile) |
+| Hero Chinese promise | 36px | 31px | 28px |
+| Section heading | 64px | 52px | 40px |
+| Body lead | 17px | 16–17px | 15–16px |
+| Body | 14–16px | 14–16px | 14–15px |
+
+English display and interface copy use the sans stack. Chinese brand promises and
+editorial headings use the existing serif stack. Avoid forcing isolated Chinese
+characters onto their own line for scale alone.
+
+## Layout and Spacing
+
+- Main shell: up to 1220px.
+- Desktop section spacing: about 140–144px.
+- Mobile section spacing: about 88px.
+- Text columns generally stay below 680px.
+- Full-width color bands establish rhythm; editorial content should not all become
+  floating cards.
+- Product proof rows alternate image and copy on desktop and become a single column
+  on mobile.
+
+## Corners and Shadows
+
+- Editorial product frames: 10–14px.
+- Supporting content: 16px.
+- Plan cards: 20px, consistent across all three plans.
+- Pills and status labels may use full rounding.
+- The interactive phone shell is an intentional device exception and keeps its
+  physical 42–48px radius.
+- Shadows are low contrast and reserved for real product media and device shells.
+
+## Interactive Demo
+
+- The page contains one main demo theatre with `安排`, `現場`, `成交`, and `回顧`
+  tabs.
+- `LandingDemoProvider` wraps only that theatre so all four stages share state.
+- Only one main phone is mounted at a time; changing stage must not reset shared
+  market, interaction, or sale data.
+- Tabs support click, Tab focus, arrow keys, Home, and End. Visible focus and
+  `aria-selected` are required.
+- Phone navigation changes theatre state through React context. It does not scroll
+  to removed feature anchors or dispatch global events.
+- Reset returns the sample data and selected stage to their initial state.
+- Success announcements remain available through `aria-live`.
+
+## Motion and Accessibility
+
+Only small transitions, button feedback, and demo state changes are used. Content
+must never depend on animation to become visible. Under `prefers-reduced-motion:
+reduce`, smooth scrolling and nonessential motion stop. All anchors account for the
+sticky header, all controls have visible focus, and mobile targets remain usable.
 
 ## Product Truth
 
-- Use actual fake-data demo screenshots.
-- Free core recording is practical, not a demo-only shell.
-- Single-market analysis and review belong to Pro/Team.
-- Native subscriptions are prioritized but not yet live.
-- Web ECPay recurring checkout is deferred.
-- Cross-platform paid access is account-bound and requires server verification.
-- The small-brand commerce network is a long-term opt-in direction, not a current
-  marketplace claim.
+- Use only public fake-data demo screenshots and sample data.
+- Féria covers market planning, live operations, quick sales, market notes, sale
+  photos, and operational review.
+- Free, Pro, and Team are product directions, not currently purchasable plans.
+- Team supports shared on-site recording; it does not split individual partner
+  sales performance.
+- Analysis must say when there is not enough data to draw a conclusion.
+- The only public conversion destination is the no-registration demo until a real
+  signup or waitlist destination is approved.
