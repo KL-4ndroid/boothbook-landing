@@ -1,578 +1,201 @@
 'use client';
 
 import Image from 'next/image';
-import { createContext, useContext, useMemo, useReducer, useRef, useState } from 'react';
-
-import {
-  initialActivities,
-  initialMarkets,
-  initialSales,
-  productHighlights,
-  teamMembers,
-} from './demo-data';
+import { createContext, useContext, useEffect, useReducer, useRef, useState } from 'react';
+import { PRODUCT_URL, PAYMENTS, INTERACTIONS, createInitialState, demoReducer, getSummary, money, validateMarket, validateSale } from './demo-state.mjs';
+import s from './LandingDemo.module.css';
 
 const DemoContext = createContext(null);
-const TheatreContext = createContext(null);
-
-const theatreStages = [
-  { id: 'markets', label: '安排', title: '先把下一場準備好', description: '建立一場範例市集，日期、地點與準備資訊會留在待準備列表。' },
-  { id: 'live', label: '現場', title: '把今天發生的事留在現場', description: '記錄一次停留詢問，互動數字與最近紀錄會同步更新。' },
-  { id: 'sale', label: '成交', title: '用足夠快的方式完成成交', description: '輸入 480、選擇付款方式，完成後再到現場與回顧看見更新。' },
-  { id: 'review', label: '回顧', title: '收攤後看見完整脈絡', description: '營業額、成交、互動與市集筆記，會反映剛才在其他階段留下的內容。' },
+const useDemo = () => useContext(DemoContext);
+const stages = [
+  { id: 'markets', label: '安排', title: '下一場，先準備好。', description: '試著新增一場市集，把日期、地點與準備筆記留在一起。' },
+  { id: 'live', label: '現場', title: '忙的時候，也記得下來。', description: '記下一次詢問、一則交接筆記，或直接試著記錄一筆成交。' },
+  { id: 'sale', label: '成交', title: '記下一筆，就接起一場。', description: '輸入金額、選擇付款方式。完成後，看看收入與成交紀錄如何一起更新。' },
+  { id: 'review', label: '回顧', title: '收攤後，看得更明白。', description: '剛才的成交、互動與筆記，都會出現在這場回顧。也可以打開範例照片看看。' },
 ];
 
-const money = (value) => `NT$${Number(value).toLocaleString('zh-TW')}`;
-
-function createInitialState(revision = 0) {
-  return {
-    markets: initialMarkets.map((market) => ({ ...market })),
-    activities: initialActivities.map((activity) => ({ ...activity })),
-    sales: initialSales.map((sale) => ({ ...sale })),
-    announcement: '互動 Demo 已準備完成',
-    revision,
-  };
-}
-
-function demoReducer(state, action) {
-  if (action.type === 'ADD_MARKET') {
-    return {
-      ...state,
-      markets: [action.market, ...state.markets],
-      announcement: `${action.market.name} 已加入待準備市集`,
-    };
-  }
-
-  if (action.type === 'COMPLETE_SALE') {
-    const time = new Intl.DateTimeFormat('zh-TW', {
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: false,
-    }).format(new Date());
-    const activity = {
-      id: `activity-${Date.now()}`,
-      type: 'sale',
-      label: '快速金額成交',
-      detail: `${money(action.amount)}・${action.payment}`,
-      time,
-    };
-    return {
-      ...state,
-      markets: state.markets.map((market) => market.status === 'active'
-        ? { ...market, revenue: market.revenue + action.amount, deals: market.deals + 1 }
-        : market),
-      activities: [activity, ...state.activities].slice(0, 8),
-      sales: [{
-        id: `sale-${Date.now()}`,
-        product: '快速金額成交',
-        amount: action.amount,
-        payment: action.payment,
-        time,
-      }, ...state.sales],
-      announcement: `已完成 ${money(action.amount)} 成交`,
-    };
-  }
-
-  if (action.type === 'RECORD_INTERACTION') {
-    const time = new Intl.DateTimeFormat('zh-TW', {
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: false,
-    }).format(new Date());
-    return {
-      ...state,
-      markets: state.markets.map((market) => market.status === 'active'
-        ? { ...market, interactions: market.interactions + 1 }
-        : market),
-      activities: [{
-        id: `activity-${Date.now()}`,
-        type: 'interaction',
-        label: action.label,
-        detail: '現場顧客互動',
-        time,
-      }, ...state.activities].slice(0, 8),
-      announcement: `${action.label} 已記錄`,
-    };
-  }
-
-  if (action.type === 'RESET') return createInitialState(state.revision + 1);
-  return state;
-}
-
-export function LandingDemoProvider({ children }) {
-  const [state, dispatch] = useReducer(demoReducer, undefined, () => createInitialState());
-  const activeMarket = state.markets.find((market) => market.status === 'active');
-  const value = useMemo(() => ({
-    ...state,
-    activeMarket,
-    addMarket: (market) => dispatch({ type: 'ADD_MARKET', market }),
-    completeSale: (amount, payment) => dispatch({ type: 'COMPLETE_SALE', amount, payment }),
-    recordInteraction: (label) => dispatch({ type: 'RECORD_INTERACTION', label }),
-    resetDemo: () => dispatch({ type: 'RESET' }),
-  }), [state, activeMarket]);
-
-  return (
-    <DemoContext.Provider value={value}>
-      {children}
-      <p className="demo-sr-only" aria-live="polite">{state.announcement}</p>
-    </DemoContext.Provider>
-  );
-}
-
-function useDemo() {
-  const value = useContext(DemoContext);
-  if (!value) throw new Error('Landing Demo must be used inside LandingDemoProvider');
-  return value;
-}
-
-function useTheatre() {
-  return useContext(TheatreContext);
-}
-
-function useTheatreNavigation() {
-  const theatre = useTheatre();
-  return (stage) => theatre?.setStage(stage);
-}
-
 export function InteractiveDemoTheatre() {
-  return (
-    <LandingDemoProvider>
-      <InteractiveDemoTheatreContent />
-    </LandingDemoProvider>
-  );
-}
-
-function InteractiveDemoTheatreContent() {
-  const [stage, setStage] = useState('markets');
-  const tabRefs = useRef([]);
-  const activeIndex = theatreStages.findIndex((item) => item.id === stage);
-  const activeStage = theatreStages[activeIndex];
-
-  const handleTabKeyDown = (event, index) => {
-    let nextIndex = index;
-    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') nextIndex = (index + 1) % theatreStages.length;
-    else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') nextIndex = (index - 1 + theatreStages.length) % theatreStages.length;
-    else if (event.key === 'Home') nextIndex = 0;
-    else if (event.key === 'End') nextIndex = theatreStages.length - 1;
-    else return;
-
-    event.preventDefault();
-    setStage(theatreStages[nextIndex].id);
-    tabRefs.current[nextIndex]?.focus();
-  };
-
-  return (
-    <TheatreContext.Provider value={{ stage, setStage }}>
-      <div className="demo-theatre-shell">
-        <div className="demo-theatre-controls">
-          <div className="demo-stage-tabs" role="tablist" aria-label="出攤體驗階段">
-            {theatreStages.map((item, index) => (
-              <button
-                key={item.id}
-                ref={(node) => { tabRefs.current[index] = node; }}
-                id={`demo-tab-${item.id}`}
-                type="button"
-                role="tab"
-                aria-selected={stage === item.id}
-                aria-controls="demo-panel"
-                tabIndex={stage === item.id ? 0 : -1}
-                onClick={() => setStage(item.id)}
-                onKeyDown={(event) => handleTabKeyDown(event, index)}
-              >
-                <span>{String(index + 1).padStart(2, '0')}</span>{item.label}
-              </button>
-            ))}
+  const [state, dispatch] = useReducer(demoReducer, undefined, createInitialState);
+  const [stage, setStage] = useState('live');
+  const [workView, setWorkView] = useState('live');
+  const [revision, setRevision] = useState(0);
+  const panel = useRef(null);
+  const screen = useRef(null);
+  const current = stages.find(item => item.id === stage);
+  function go(next, focus = false) {
+    setStage(next);
+    setWorkView(next === 'review' ? 'review' : 'live');
+    if (next === 'review') dispatch({ type: 'VIEW_REVIEW' });
+    if (focus) requestAnimationFrame(() => panel.current?.focus({ preventScroll: true }));
+  }
+  useEffect(() => { screen.current?.scrollTo({ top: 0, behavior: 'instant' }); }, [stage, workView, revision]);
+  function reset() {
+    dispatch({ type: 'RESET' });
+    setStage('live'); setWorkView('live'); setRevision(value => value + 1);
+  }
+  return <DemoContext.Provider value={{ state, dispatch, go, workView, setWorkView }}>
+    <div className={s.demo} data-testid="embedded-demo">
+      <div className={s.introBar}><span><i aria-hidden="true" /> 可操作的基礎 Demo</span><button type="button" className={s.textButton} onClick={reset}>重新開始 <span aria-hidden="true">↺</span></button></div>
+      <div className={s.theatre}>
+        <div className={s.guide}>
+          <div className={s.stageTabs} role="tablist" aria-label="基礎 Demo 體驗階段">
+            {stages.map((item, index) => <button key={item.id} type="button" role="tab" id={`demo-tab-${item.id}`} aria-selected={stage === item.id} aria-controls="demo-panel" tabIndex={stage === item.id ? 0 : -1} onClick={() => go(item.id)} onKeyDown={event => {
+              let next;
+              if (event.key === 'ArrowRight') next = (index + 1) % stages.length;
+              if (event.key === 'ArrowLeft') next = (index + stages.length - 1) % stages.length;
+              if (event.key === 'Home') next = 0;
+              if (event.key === 'End') next = stages.length - 1;
+              if (next === undefined) return;
+              event.preventDefault(); go(stages[next].id);
+              event.currentTarget.parentElement.children[next].focus();
+            }}><span aria-hidden="true">{state.progress[item.id] ? '✓' : `0${index + 1}`}</span>{item.label}</button>)}
           </div>
-          <div className="demo-stage-copy" aria-live="polite">
-            <p>{activeStage.label}</p>
-            <h3>{activeStage.title}</h3>
-            <p>{activeStage.description}</p>
-          </div>
+          <div className={s.stageCopy}><p className={s.eyebrow}>ONE MARKET, CONNECTED.</p><h3>{current.title}</h3><p>{current.description}</p></div>
+          <ol className={s.journey} aria-label="建議體驗路線">
+            {[[state.progress.sale, '記錄一筆成交', '從一個金額開始。'], [state.progress.sale, '看見紀錄連動', '收入與成交數一起更新。'], [state.progress.review, '回顧這場市集', '帶著現場脈絡，準備下一場。']].map(([done, title, detail], index) => <li key={title}><span aria-hidden="true" data-done={done}>{done ? '✓' : index + 1}</span><div><strong>{title}{done && <span className="demo-sr-only">，已完成</span>}</strong><p>{detail}</p></div></li>)}
+          </ol>
+          <div className={s.scope}><strong>安心試，不會動到正式資料。</strong><p>依正式版工作區製作的精簡體驗，並非完整功能或方案。資料只留在這次頁面；重新整理或重新開始就會清除。</p><p>範例情境固定為 8 月 26 日營業中，與目前日期無關。</p></div>
         </div>
-        <div
-          className="demo-theatre-device"
-          id="demo-panel"
-          role="tabpanel"
-          aria-labelledby={`demo-tab-${stage}`}
-          tabIndex={0}
-        >
-          {stage === 'markets' && <MarketsPhone />}
-          {stage === 'live' && <LivePhone />}
-          {stage === 'sale' && <QuickSalePhone />}
-          {stage === 'review' && <ReviewPhone />}
+        <div className={s.deviceWrap}><div className={s.deviceLabel}><strong>Féria</strong><span>手機工作區 · 範例資料</span></div>
+          <div className={s.device} id="demo-panel" role="tabpanel" aria-labelledby={`demo-tab-${stage}`} tabIndex={0} ref={panel}>
+            <div className={s.screen} ref={screen}><div className={s.content} key={`${stage}-${workView}-${revision}`}>
+              {workView === 'manage' && (stage === 'live' || stage === 'review') ? <Management /> : stage === 'markets' ? <Markets /> : stage === 'live' ? <Live /> : stage === 'sale' ? <Sale /> : <Review />}
+            </div></div>
+          </div><p className={s.deviceFootnote}>不需登入 · 不會收款 · 不會上傳照片</p>
         </div>
       </div>
-    </TheatreContext.Provider>
-  );
-}
-
-function DemoHeader({ eyebrow, title }) {
-  const { resetDemo } = useDemo();
-  const theatre = useTheatre();
-  const reset = () => {
-    resetDemo();
-    theatre?.setStage('markets');
-  };
-  return (
-    <div className="demo-appbar">
-      <div>
-        <span>{eyebrow}</span>
-        <strong>{title}</strong>
-      </div>
-      <button type="button" onClick={reset} aria-label="重新開始互動 Demo">重新開始</button>
+      <div className={s.nextStep}><div><p className={s.eyebrow}>YOUR NEXT MARKET DAY</p><h3>{state.progress.review ? '換成你的品牌，記下真正的下一場。' : '覺得適合你？從自己的第一場開始。'}</h3><p>前往正式版登入或建立帳號。這裡的 Demo 紀錄不會帶入帳號。</p></div><a className={s.primaryLink} href={PRODUCT_URL} target="_blank" rel="noopener noreferrer">前往正式版開始使用 <span aria-hidden="true">↗</span><span className="demo-sr-only">（另開頁面）</span></a></div>
+      <p className="demo-sr-only" role="status" aria-live="polite" aria-atomic="true">{state.announcement}</p>
     </div>
-  );
+  </DemoContext.Provider>;
 }
 
-function PhoneFrame({ label, children, className = '' }) {
-  return (
-    <div className={`interactive-phone ${className}`} role="region" aria-label={label}>
-      <div className="interactive-phone-sensor" aria-hidden="true" />
-      <div className="interactive-phone-screen">{children}</div>
-    </div>
-  );
+function AppHeader({ title = '夏日手作散步市集', eyebrow = '一起顧好這場市集', children }) {
+  return <header className={s.appHeader}><p>{eyebrow}</p><h4>{title}</h4>{children || <p>08/26（三） · 台北・松山文創園區</p>}</header>;
+}
+function WorkTabs() {
+  const { go, workView, setWorkView } = useDemo();
+  return <div className={s.segmented} role="group" aria-label="市集工作區">{[['live', '現場'], ['review', '回顧'], ['manage', '管理']].map(([id, label]) => <button type="button" key={id} aria-pressed={workView === id} onClick={() => id === 'manage' ? setWorkView('manage') : go(id)}>{label}</button>)}</div>;
+}
+function Summary({ review = false }) {
+  const { state } = useDemo(); const summary = getSummary(state);
+  return <div className={s.summary}><p>{review ? '總收入' : '收入'}</p><strong data-testid="demo-revenue">{money(summary.revenue)}</strong><dl><div><dt>{review ? '淨利潤' : '顧客互動'}</dt><dd>{review ? (summary.profit === null ? '待補成本' : money(summary.profit)) : `${summary.interactions} 次`}</dd></div><div><dt>成交</dt><dd data-testid="demo-deals">{summary.deals} 筆</dd></div></dl>{review && summary.missingCosts > 0 && <p className={s.summaryNote}>{summary.missingCosts} 筆未填商品成本，暫不顯示淨利潤。</p>}</div>;
+}
+function Card({ title, children, headingId }) { return <section className={s.card}><h4 id={headingId} tabIndex={headingId ? -1 : undefined}>{title}</h4>{children}</section>; }
+function ErrorText({ name, children }) { return children ? <p id={`demo-error-${name}`} className={s.error}>{children}</p> : null; }
+function RecentSales({ all = false }) {
+  const { state } = useDemo();
+  return <ul className={s.receipts}>{state.sales.slice(0, all ? undefined : 3).map(sale => <li key={sale.id}><div><strong>{sale.name}{sale.fresh && <small>剛剛新增</small>}</strong><span>{sale.time} · {sale.payment}{sale.cost === null ? ' · 成本待補' : ''}</span></div><b>{money(sale.amount)}</b></li>)}</ul>;
 }
 
-function MiniNav({ active }) {
-  const goToStage = useTheatreNavigation();
-  const items = [
-    ['markets', '▣', '安排'],
-    ['live', '⌂', '現場'],
-    ['sale', '◇', '成交'],
-    ['review', '▥', '回顧'],
-  ];
-  return (
-    <nav className="demo-mini-nav" aria-label="切換互動 Demo 階段">
-      {items.map(([id, icon, label]) => (
-        <button key={id} type="button" data-active={active === id} aria-current={active === id ? 'step' : undefined} onClick={() => goToStage(id)}>
-          <span aria-hidden="true">{icon}</span><small>{label}</small>
-        </button>
-      ))}
-    </nav>
-  );
-}
-
-function StatusDot({ children }) {
-  return <span className="demo-status"><i aria-hidden="true" />{children}</span>;
-}
-
-export function TodayPhone() {
-  const { activeMarket, markets } = useDemo();
-  const goToStage = useTheatreNavigation();
-  const nextMarket = markets.find((market) => market.status === 'preparing');
-  return (
-    <PhoneFrame label="可操作的今日工作台" className="hero-interactive-phone">
-      <div className="demo-phone-page demo-today-page">
-        <DemoHeader eyebrow="Féria・暖暖手作" title="今日" />
-        <div className="demo-greeting">
-          <p>晚安，今天也辛苦了</p>
-          <h3>今天</h3>
-          <span>今天的記錄都在這裡，放心收進來吧。</span>
-        </div>
-        <section className="demo-focus-card">
-          <StatusDot>營業中</StatusDot>
-          <h4>{activeMarket.name}</h4>
-          <p>⌖ {activeMarket.location}</p>
-          <p>◷ {activeMarket.time}</p>
-          <button type="button" onClick={() => goToStage('live')}>進入現場 <span>→</span></button>
-        </section>
-        <section className="demo-up-next">
-          <div><span>接下來</span><strong>近期市集</strong></div>
-          <button type="button" onClick={() => goToStage('markets')}>查看全部 →</button>
-          {nextMarket && <article><small>{nextMarket.date}</small><strong>{nextMarket.name}</strong><span>{nextMarket.location}</span></article>}
-        </section>
-        <MiniNav active="top" />
-      </div>
-    </PhoneFrame>
-  );
-}
-
-const emptyMarketForm = {
-  name: '',
-  date: '',
-  location: '',
-  start: '11:00',
-  end: '18:00',
-  boothCost: '1200',
-  note: '',
-  photoRequired: false,
-};
-
-function formatDemoDate(value) {
-  if (!value) return '';
-  const date = new Date(`${value}T12:00:00`);
-  return new Intl.DateTimeFormat('zh-TW', { month: 'numeric', day: 'numeric', weekday: 'short' }).format(date);
-}
-
-export function MarketsPhone() {
-  const { revision } = useDemo();
-  return <MarketsPhoneContent key={revision} />;
-}
-
-function MarketsPhoneContent() {
-  const { markets, addMarket } = useDemo();
+function Markets() {
+  const { state, dispatch, go } = useDemo();
+  const [view, setView] = useState(Object.values(state.marketDraft).some((value, i) => i < 3 && value) ? 'form' : 'list');
   const [filter, setFilter] = useState('preparing');
-  const [formOpen, setFormOpen] = useState(false);
-  const [form, setForm] = useState(emptyMarketForm);
-  const [errors, setErrors] = useState({});
-  const [newMarketId, setNewMarketId] = useState('');
-
-  const groups = {
-    active: markets.filter((market) => market.status === 'active'),
-    preparing: markets.filter((market) => market.status === 'preparing'),
-    ended: markets.filter((market) => market.status === 'ended'),
-  };
-
-  const setField = (field, value) => {
-    setForm((current) => ({ ...current, [field]: value }));
-    setErrors((current) => ({ ...current, [field]: '' }));
-  };
-
-  const usePreset = () => setForm({
-    ...emptyMarketForm,
-    name: '秋日河畔選物市集',
-    date: '2026-09-12',
-    location: '台北・大稻埕碼頭',
-    start: '14:00',
-    end: '20:00',
-    boothCost: '1600',
-    note: '確認夕陽時段照明、防風夾與延長線。',
-    photoRequired: true,
-  });
-
-  const submit = (event) => {
+  const [timeOpen, setTimeOpen] = useState(false);
+  const listHeading = useRef(null);
+  const draft = state.marketDraft; const errors = state.marketErrors;
+  const patch = patch => dispatch({ type: 'MARKET_DRAFT', patch });
+  function show(next) {
+    setView(next);
+    requestAnimationFrame(() => document.getElementById(`demo-market-${next}-title`)?.focus());
+  }
+  function submit(event) {
     event.preventDefault();
-    const nextErrors = {
-      name: form.name.trim() ? '' : '請輸入市集名稱',
-      date: form.date ? '' : '請選擇日期',
-      location: form.location.trim() ? '' : '請輸入地點',
-    };
-    if (Object.values(nextErrors).some(Boolean)) {
-      setErrors(nextErrors);
+    const problems = validateMarket(draft);
+    dispatch({ type: 'ADD_MARKET' });
+    if (Object.keys(problems).length) {
+      if (problems.time) setTimeOpen(true);
+      const field = Object.keys(problems)[0];
+      requestAnimationFrame(() => document.getElementById(`demo-market-${field === 'time' ? 'start' : field}`)?.focus());
       return;
     }
-    const id = `market-${Date.now()}`;
-    addMarket({
-      id,
-      name: form.name.trim(),
-      date: formatDemoDate(form.date),
-      rawDate: form.date,
-      location: form.location.trim(),
-      time: `${form.start}–${form.end}`,
-      status: 'preparing',
-      tag: '自訂 Demo 市集',
-      revenue: 0,
-      deals: 0,
-      interactions: 0,
-      boothCost: Number(form.boothCost) || 0,
-      note: form.note.trim() || '尚未填寫主辦／場地備註。',
-      photoRequired: form.photoRequired,
-    });
-    setNewMarketId(id);
-    setFilter('preparing');
-    setFormOpen(false);
-    setForm(emptyMarketForm);
-  };
-
-  return (
-    <PhoneFrame label="可操作的市集場次與新增市集">
-      <div className="demo-phone-page demo-markets-page">
-        <DemoHeader eyebrow="營運管理" title={formOpen ? '新增市集' : '市集'} />
-        {formOpen ? (
-          <form className="demo-market-form" onSubmit={submit} noValidate>
-            <div className="demo-form-intro">
-              <button type="button" onClick={() => setFormOpen(false)}>← 返回場次</button>
-              <p>把日期、時間、地點與準備事項，一次收進這一場。</p>
-              <button type="button" className="demo-preset-button" onClick={usePreset}>帶入範例資料</button>
-            </div>
-            <label>市集名稱<input value={form.name} onChange={(event) => setField('name', event.target.value)} placeholder="例如：秋日河畔選物市集" />{errors.name && <small>{errors.name}</small>}</label>
-            <label>日期<input type="date" value={form.date} onChange={(event) => setField('date', event.target.value)} />{errors.date && <small>{errors.date}</small>}</label>
-            <label>地點<input value={form.location} onChange={(event) => setField('location', event.target.value)} placeholder="城市・場地" />{errors.location && <small>{errors.location}</small>}</label>
-            <div className="demo-form-row"><label>開始<input type="time" value={form.start} onChange={(event) => setField('start', event.target.value)} /></label><label>結束<input type="time" value={form.end} onChange={(event) => setField('end', event.target.value)} /></label></div>
-            <details>
-              <summary>成本、備註與成交照片</summary>
-              <label>攤位費<input inputMode="numeric" value={form.boothCost} onChange={(event) => setField('boothCost', event.target.value.replace(/\D/g, ''))} /></label>
-              <label>主辦／場地備註<textarea value={form.note} onChange={(event) => setField('note', event.target.value)} rows="3" /></label>
-              <label className="demo-check"><input type="checkbox" checked={form.photoRequired} onChange={(event) => setField('photoRequired', event.target.checked)} /><span>成交後需要補拍照片<small>Demo 不會開啟相機或上傳照片</small></span></label>
-            </details>
-            <button className="demo-primary-action" type="submit">建立市集</button>
-            <p className="demo-data-note">只使用範例資料，重新整理後會恢復。</p>
-          </form>
-        ) : (
-          <>
-            <div className="demo-market-tabs" role="group" aria-label="篩選市集工作階段">
-              {[['active', '進行中'], ['preparing', '待準備'], ['ended', '已結束']].map(([id, label]) => (
-                <button key={id} type="button" aria-pressed={filter === id} onClick={() => setFilter(id)}>{label}<span>{groups[id].length}</span></button>
-              ))}
-            </div>
-            <button className="demo-add-market" type="button" onClick={() => setFormOpen(true)}><span>＋</span><strong>新增下一場市集</strong><small>日期、時間、地點與成本一起準備</small></button>
-            <div className="demo-market-list">
-              {groups[filter].map((market) => (
-                <article key={market.id} className={market.id === newMarketId ? 'is-new' : ''}>
-                  <div className="demo-market-card-top"><span>{market.status === 'active' ? '營業中' : market.status === 'preparing' ? '已建立' : '已結束'}</span><small>{market.tag}</small></div>
-                  <h4>{market.name}</h4>
-                  <p>▣ {market.date}</p><p>⌖ {market.location}</p><p>◷ {market.time}</p>
-                  {market.id === newMarketId && <strong className="demo-new-badge">新場次已加入待準備</strong>}
-                </article>
-              ))}
-            </div>
-            <MiniNav active="markets" />
-          </>
-        )}
-      </div>
-    </PhoneFrame>
-  );
+    setView('list'); setFilter('preparing');
+    requestAnimationFrame(() => listHeading.current?.focus());
+  }
+  const field = (key, label, type = 'text') => <label className={s.field} key={key} htmlFor={`demo-market-${key}`}><span>{label} <small>必填</small></span><input id={`demo-market-${key}`} type={type} value={draft[key]} maxLength={key === 'name' ? 60 : 100} required aria-invalid={Boolean(errors[key])} aria-describedby={errors[key] ? `demo-error-${key}` : undefined} onChange={event => patch({ [key]: event.target.value })} /><ErrorText name={key}>{errors[key]}</ErrorText></label>;
+  return <><AppHeader title="市集安排" eyebrow="下一場，也準備從容" ><p>日期、地點與準備資訊，都在這裡。</p></AppHeader><div className={s.appBody}>
+    {view === 'list' && <><div className={s.rowHeading}><h4 id="demo-market-list-title" ref={listHeading} tabIndex={-1}>我的市集</h4><button type="button" className={s.primary} onClick={() => show('chooser')}>＋ 新增營業</button></div>
+      <div className={s.segmented} role="group" aria-label="市集狀態">{[['active', '進行中'], ['preparing', '待準備'], ['ended', '已結束']].map(([id, label]) => <button key={id} type="button" aria-pressed={filter === id} onClick={() => setFilter(id)}>{label} {state.markets.filter(item => item.status === id).length}</button>)}</div>
+      {state.markets.filter(item => item.status === filter).map(market => <article className={s.marketCard} key={market.id}><p className={s.eyebrow}>{market.date.replaceAll('-', ' / ')}</p><h4>{market.name}</h4><p>{market.location}</p><p>{market.start}–{market.end}</p>{market.id === state.addedMarketId && <span className={s.badge}>剛剛加入待準備</span>}{market.note && <p className={s.marketNote}>{market.note}</p>}{market.status === 'active' && <button type="button" className={s.secondary} onClick={() => go('live', true)}>進入現場 <span aria-hidden="true">→</span></button>}</article>)}
+      {filter === 'ended' && <div className={s.empty}><strong>這份範例尚未收攤。</strong><p>想看看如何回顧？可以先切換到「回顧」體驗。</p><button type="button" className={s.secondary} onClick={() => go('review', true)}>查看範例回顧</button></div>}
+      <p className={s.hint}>新增市集會留在待準備列表；基礎 Demo 不提供開收班與排程管理。</p></>}
+    {view === 'chooser' && <Card title="新增營業" headingId="demo-market-chooser-title"><p className={s.hint}>先選擇這次的營業方式。</p><button type="button" className={s.choice} onClick={() => show('form')}><strong>單次營業 <span aria-hidden="true">→</span></strong><span>適合市集、快閃或臨時活動</span></button><div className={s.unavailable}><strong>每週固定</strong><p>正式版可設定常用地點、星期與時間；本次基礎 Demo 未開放。</p></div><button type="button" className={s.textButton} onClick={() => show('list')}>返回市集列表</button></Card>}
+    {view === 'form' && <form className={s.card} onSubmit={submit} noValidate><div className={s.rowHeading}><h4 id="demo-market-form-title" tabIndex={-1}>新增市集</h4><button type="button" className={s.textButton} onClick={() => patch({ name: '秋日手作小聚', location: '台北・華山文創園區', date: '2026-09-20', start: '11:00', end: '19:00', note: '帶上桌布、展示架與包裝袋。' })}>帶入範例</button></div><p className={s.hint}>基本資料 · 此示範只建立單日市集</p><div className={s.formFields}>{field('name', '市集名稱')}{field('location', '地點')}{field('date', '市集日期', 'date')}</div>
+      <details className={s.disclosure} open={timeOpen} onToggle={event => setTimeOpen(event.currentTarget.open)}><summary>時間與準備筆記（選填）</summary><div className={s.formFields}><div className={s.timeRow}>{['start', 'end'].map((key, index) => <label className={s.field} htmlFor={`demo-market-${key}`} key={key}><span>{index ? '結束時間' : '開始時間'}</span><input id={`demo-market-${key}`} type="time" value={draft[key]} onChange={event => patch({ [key]: event.target.value })} aria-invalid={Boolean(errors.time)} aria-describedby={errors.time ? 'demo-error-time' : undefined} /></label>)}</div><ErrorText name="time">{errors.time}</ErrorText><label className={s.field}><span>準備筆記</span><textarea value={draft.note} maxLength={240} rows={3} onChange={event => patch({ note: event.target.value })} /></label></div></details>
+      <div className={s.formActions}><button type="button" className={s.secondary} onClick={() => show('list')}>取消</button><button type="submit" className={s.primary}>建立市集</button></div></form>}
+  </div></>;
 }
 
-export function LivePhone() {
-  const { revision } = useDemo();
-  return <LivePhoneContent key={revision} />;
+function Live() {
+  const { state, dispatch, go } = useDemo();
+  return <><AppHeader /><div className={s.appBody}><WorkTabs /><Summary /><button type="button" className={s.primary} onClick={() => go('sale', true)}>＋ 記錄成交</button>
+    <Card title="顧客互動"><p className={s.hint}>輕點一次，留下現場的一個接觸。</p><div className={s.interactions}>{INTERACTIONS.map(label => <button type="button" key={label} onClick={() => dispatch({ type: 'INTERACT', label })}><strong>{state.interactions[label]}</strong><span>{label}</span><small aria-hidden="true">＋</small></button>)}</div></Card>
+    <Card title="最近成交"><RecentSales /></Card>
+    <details className={s.card}><summary className={s.detailsTitle}>交接筆記與待辦 <span>{state.notes.length + state.todos.length}</span></summary><ul className={s.notes}>{state.notes.map(note => <li key={note.id}><p>{note.text}</p><time>{note.time}</time></li>)}</ul>
+      <form className={s.inlineForm} onSubmit={event => { event.preventDefault(); dispatch({ type: 'ADD_NOTE' }); }}><label className={s.field}><span>新增現場交接筆記</span><textarea rows={2} maxLength={240} value={state.noteDraft} onChange={event => dispatch({ type: 'NOTE_DRAFT', value: event.target.value })} placeholder="例如：杯墊放在桌面左側" /></label><button type="submit" className={s.secondary} disabled={!state.noteDraft.trim()}>新增交接筆記</button></form>
+      <ul className={s.todos}>{state.todos.map(todo => <li key={todo.id}><label><input type="checkbox" checked={todo.done} onChange={() => dispatch({ type: 'TOGGLE_TODO', id: todo.id })} /><span data-done={todo.done}>{todo.text}</span></label></li>)}</ul>
+      <form className={s.inlineForm} onSubmit={event => { event.preventDefault(); dispatch({ type: 'ADD_TODO' }); }}><label className={s.field}><span>新增待辦事項</span><input maxLength={100} value={state.todoDraft} onChange={event => dispatch({ type: 'TODO_DRAFT', value: event.target.value })} placeholder="例如：補充包裝袋" /></label><button type="submit" className={s.secondary} disabled={!state.todoDraft.trim()}>新增現場待辦</button></form>
+    </details>
+  </div></>;
 }
 
-function LivePhoneContent() {
-  const { activeMarket, activities, recordInteraction } = useDemo();
-  const goToStage = useTheatreNavigation();
-  const [tab, setTab] = useState('live');
-  const [lastAction, setLastAction] = useState('');
-
-  const interact = (label) => {
-    recordInteraction(label);
-    setLastAction(`${label} 已記錄`);
-  };
-  const conversion = Math.round((activeMarket.deals / activeMarket.interactions) * 100);
-
-  return (
-    <PhoneFrame label="可操作的營業模式">
-      <div className="demo-phone-page demo-live-page">
-        <DemoHeader eyebrow="夏日手作散步市集" title="營業模式" />
-        <div className="demo-work-tabs" role="group" aria-label="切換市集工作區">
-          {[['live', '現場'], ['review', '回顧'], ['manage', '管理']].map(([id, label]) => <button key={id} type="button" aria-pressed={tab === id} onClick={() => setTab(id)}>{label}</button>)}
-        </div>
-        <section className="demo-summary-card">
-          <StatusDot>營業中</StatusDot><small>{activeMarket.time}</small>
-          <strong>{tab === 'review' ? '總營業額' : tab === 'manage' ? '市集狀態' : '營業額'}</strong>
-          <h3>{tab === 'manage' ? '營業中' : money(activeMarket.revenue)}</h3>
-          <div><span>{tab === 'review' ? '估計淨利' : tab === 'manage' ? '固定成本' : '成交'}<b>{tab === 'review' ? money(Math.round(activeMarket.revenue * .48)) : tab === 'manage' ? 'NT$2,000' : activeMarket.deals}</b></span><span>{tab === 'review' ? '成交' : tab === 'manage' ? '成交照片' : '待補照片'}<b>{tab === 'review' ? activeMarket.deals : tab === 'manage' ? '依需要' : 0}</b></span></div>
-        </section>
-        {tab === 'live' && <>
-          <section className="demo-interaction-card"><h4>記錄互動</h4><div>{['停留詢問', '追蹤 IG', '試用體驗'].map((label, index) => <button key={label} type="button" onClick={() => interact(label)}><span>{['💬', '♡', '✦'][index]}</span>{label}</button>)}</div>{lastAction && <p>{lastAction}</p>}</section>
-          <section className="demo-recent-card"><h4>最近紀錄</h4>{activities.slice(0, 3).map((activity) => <article key={activity.id}><strong>{activity.label}</strong><small>{activity.time}・{activity.detail}</small></article>)}</section>
-        </>}
-        {tab === 'review' && <section className="demo-note-card"><div><span>互動</span><strong>{activeMarket.interactions}</strong></div><div><span>轉換率</span><strong>{conversion}%</strong></div><h4>市集筆記</h4><p>{activeMarket.note}</p></section>}
-        {tab === 'manage' && <section className="demo-manage-card"><h4>這一場已準備好</h4><p>營運時間、地點、成本與成交照片設定，都集中留在同一場市集。</p><button type="button" onClick={() => goToStage('markets')}>查看所有場次</button></section>}
-        <MiniNav active="live" />
-      </div>
-    </PhoneFrame>
-  );
+function Sale() {
+  const { state, dispatch, go } = useDemo();
+  const success = useRef(null); const form = useRef(null);
+  const draft = state.saleDraft; const errors = state.saleErrors;
+  const lastSale = state.sales.find(sale => sale.id === state.lastSaleId);
+  const patch = patch => dispatch({ type: 'SALE_DRAFT', patch });
+  useEffect(() => { if (lastSale) success.current?.focus(); }, [lastSale]);
+  function submit(event) {
+    event.preventDefault(); const problems = validateSale(draft); dispatch({ type: 'COMPLETE_SALE' });
+    if (Object.keys(problems).length) {
+      const key = Object.keys(problems)[0];
+      if (key === 'cost') form.current.querySelector('details').open = true;
+      requestAnimationFrame(() => document.getElementById(`demo-sale-${key}`)?.focus());
+    }
+  }
+  return <><AppHeader title="快速金額成交" eyebrow="先把這一筆記下來"><p>夏日手作散步市集 · 基礎操作示範</p></AppHeader><div className={s.appBody}><button type="button" className={s.back} onClick={() => go('live', true)}>← 返回現場</button>
+    {lastSale ? <div className={s.success} ref={success} tabIndex={-1}><span className={s.successMark} aria-hidden="true">✓</span><h4>這筆成交，記下來了。</h4><strong>{money(lastSale.amount)}</strong><p>{lastSale.payment} · 最近成交已更新</p><div className={s.successFacts}><span>本場收入 <b>{money(getSummary(state).revenue)}</b></span><span>累積成交 <b>{state.sales.length} 筆</b></span></div><p className={s.hint}>{lastSale.cost === null ? '這筆尚未填商品成本，回顧會誠實標示待補。' : '這筆金額與商品成本，已一起反映在回顧。'}</p><button type="button" className={s.primary} onClick={() => go('review', true)}>查看這場回顧 →</button><button type="button" className={s.secondary} onClick={() => patch({ amount: '' })}>再記一筆</button></div> : <form className={s.card} onSubmit={submit} noValidate ref={form}>
+      <label className={`${s.field} ${s.amountField}`} htmlFor="demo-sale-amount"><span>成交金額 <small>新台幣</small></span><input id="demo-sale-amount" type="text" inputMode="numeric" pattern="[0-9]*" maxLength={6} value={draft.amount} placeholder="0" autoComplete="off" required aria-invalid={Boolean(errors.amount)} aria-describedby={errors.amount ? 'demo-error-amount' : 'demo-amount-hint'} onChange={event => patch({ amount: event.target.value })} /></label><ErrorText name="amount">{errors.amount}</ErrorText>
+      <div className={s.preset}><p id="demo-amount-hint">只記錄金額，不會實際收款。</p><button type="button" onClick={() => patch({ amount: '480' })}>試填 NT$480</button></div>
+      <div className={s.keypad} role="group" aria-label="成交金額數字鍵盤">{['1', '2', '3', '4', '5', '6', '7', '8', '9', '清除', '0', '⌫'].map(key => <button type="button" key={key} aria-label={key === '⌫' ? '刪除最後一位' : key === '清除' ? '清除金額' : key} onClick={() => patch({ amount: key === '清除' ? '' : key === '⌫' ? draft.amount.slice(0, -1) : `${draft.amount === '0' ? '' : draft.amount}${key}`.slice(0, 6) })}>{key}</button>)}</div>
+      <fieldset className={s.payments}><legend>付款方式</legend>{PAYMENTS.map((payment, index) => <label key={payment}><input id={index === 0 ? 'demo-sale-payment' : undefined} type="radio" name="demo-payment" checked={draft.payment === payment} value={payment} onChange={() => patch({ payment })} /><span>{payment}</span></label>)}</fieldset><ErrorText name="payment">{errors.payment}</ErrorText>
+      <details className={s.disclosure}><summary>補上這筆商品成本（選填）</summary><label className={s.field} htmlFor="demo-sale-cost"><span>商品成本</span><input id="demo-sale-cost" type="text" inputMode="numeric" maxLength={6} placeholder="留空表示待補，不當作零成本" value={draft.cost} onChange={event => patch({ cost: event.target.value })} aria-invalid={Boolean(errors.cost)} aria-describedby={`demo-cost-hint${errors.cost ? ' demo-error-cost' : ''}`} /></label><p className={s.hint} id="demo-cost-hint">供此 Demo 觀察成本如何影響回顧；正式版的成本補登流程以產品為準。</p><ErrorText name="cost">{errors.cost}</ErrorText></details>
+      <button type="submit" className={`${s.primary} ${s.full}`} disabled={!draft.amount || Number(draft.amount) === 0}>記錄成交{Number(draft.amount) > 0 ? ` · ${money(Number(draft.amount))}` : ''}</button><p className={s.hint}>不會扣款，也不會新增到正式帳號。</p>
+    </form>}
+  </div></>;
 }
 
-export function QuickSalePhone() {
-  const { revision } = useDemo();
-  return <QuickSalePhoneContent key={revision} />;
+function Management() {
+  const { state } = useDemo();
+  return <><AppHeader /><div className={s.appBody}><WorkTabs /><Card title="市集基本資料"><dl className={s.facts}><div><dt>地點</dt><dd>台北・松山文創園區</dd></div><div><dt>日期</dt><dd>2026 / 08 / 26</dd></div><div><dt>營業時間</dt><dd>11:00–19:00</dd></div><div><dt>場地與設備成本</dt><dd>{money(state.fixedCost)}</dd></div></dl><p className={s.marketNote}>{state.markets[0].note}</p></Card><p className={s.hint}>這裡只展示範例基本資料。編輯設定、多人協作、固定排程與開收班，請至正式版操作。</p></div></>;
 }
 
-function QuickSalePhoneContent() {
-  const { activities, completeSale } = useDemo();
-  const [digits, setDigits] = useState('0');
-  const [payment, setPayment] = useState('現金');
-  const [success, setSuccess] = useState(false);
-  const amount = Number(digits);
-
-  const append = (value) => setDigits((current) => current === '0' ? String(value) : `${current}${value}`.slice(0, 7));
-  const complete = () => {
-    if (!amount) return;
-    completeSale(amount, payment);
-    setDigits('0');
-    setSuccess(true);
-    window.setTimeout(() => setSuccess(false), 1800);
-  };
-
-  return (
-    <PhoneFrame label="可操作的快速成交">
-      <div className="demo-phone-page demo-sale-page">
-        <DemoHeader eyebrow="現場收款" title="快速成交" />
-        <div className="demo-amount-display"><small>成交金額</small><strong>{money(amount)}</strong><button type="button" onClick={() => setDigits('0')} aria-label="清除成交金額">×</button></div>
-        <div className="demo-keypad" aria-label="成交金額鍵盤">
-          {[1,2,3,4,5,6,7,8,9].map((number) => <button key={number} type="button" onClick={() => append(number)}>{number}</button>)}
-          <button type="button" onClick={() => setDigits((current) => current === '0' ? '0' : `${current}00`.slice(0, 7))}>00</button>
-          <button type="button" onClick={() => append(0)}>0</button>
-          <button type="button" onClick={() => setDigits((current) => current.length <= 1 ? '0' : current.slice(0, -1))} aria-label="刪除最後一位">⌫</button>
-        </div>
-        <fieldset className="demo-payment"><legend>支付方式</legend>{['現金', '行動支付', '信用卡／轉帳', '其他'].map((option) => <label key={option}><input type="radio" name="landing-payment" value={option} checked={payment === option} onChange={() => setPayment(option)} /><span>{option}</span></label>)}</fieldset>
-        <button type="button" className="demo-primary-action" disabled={!amount} onClick={complete}>✓ 完成成交 {money(amount)}</button>
-        {success && <div className="demo-success-toast" role="status"><span>✓</span><strong>成交已留下來</strong><small>其他畫面的數字也同步更新了</small></div>}
-        <section className="demo-recent-card"><h4>最近紀錄</h4>{activities.slice(0, 3).map((activity) => <article key={activity.id}><strong>{activity.label}</strong><small>{activity.time}・{activity.detail}</small></article>)}</section>
-        <MiniNav active="sale" />
-      </div>
-    </PhoneFrame>
-  );
+function Review() {
+  const { state } = useDemo();
+  const [tab, setTab] = useState('daily'); const [photo, setPhoto] = useState(null);
+  const summary = getSummary(state);
+  return <><AppHeader eyebrow="把這場市集，看得更完整" /><div className={s.appBody}><WorkTabs /><Summary review />
+    <div className={`${s.segmented} ${s.reviewTabs}`} role="group" aria-label="回顧內容">{[['daily', '每日表現'], ['interactions', '顧客互動'], ['photos', '成交照片'], ['costs', '成本設備']].map(([id, label]) => <button type="button" key={id} aria-pressed={tab === id} onClick={() => setTab(id)}>{label}</button>)}</div>
+    {tab === 'daily' && <><Card title="08/26 每日表現"><p className={s.hint}>同一份成交紀錄，從現場一路留到回顧。</p><RecentSales all /></Card><Card title="這場的交接筆記"><ul className={s.notes}>{state.notes.map(note => <li key={note.id}><p>{note.text}</p><time>{note.time}</time></li>)}</ul></Card></>}
+    {tab === 'interactions' && <><Card title="顧客互動"><dl className={s.facts}>{INTERACTIONS.map(label => <div key={label}><dt>{label}</dt><dd>{state.interactions[label]} 次</dd></div>)}</dl><p className={s.hint}>這些是現場互動次數，不等於不重複顧客人數，也不推算成交率。</p></Card><Card title="最近互動"><ul className={s.notes}>{state.activities.map(activity => <li key={activity.id}><p>{activity.label}</p><time>{activity.time}</time></li>)}</ul></Card></>}
+    {tab === 'photos' && <Card title="成交照片"><p className={s.hint}>點開照片，對照商品、金額與付款方式。</p><div className={s.photoGrid}>{state.sales.filter(sale => sale.photo).map(sale => <button type="button" key={sale.id} className={s.photoTile} onClick={event => setPhoto({ sale, opener: event.currentTarget })} aria-label={`放大${sale.name}成交照片`}><Image src={`/product/formal/generated/${sale.photo}-upload.jpg`} alt={sale.name} width={600} height={600} sizes="(max-width: 760px) 40vw, 180px" /><span><strong>{sale.name}</strong><small>{money(sale.amount)} · {sale.payment}</small></span></button>)}</div><p className={s.hint}>使用 AI 合成範例商品圖，非真實客戶成交證明。新增的快速成交不會自動附上照片；Demo 不提供上傳。</p></Card>}
+    {tab === 'costs' && <><Card title="成本與淨利潤"><dl className={s.facts}><div><dt>總收入</dt><dd>{money(summary.revenue)}</dd></div><div><dt>已知商品成本</dt><dd>{money(summary.productCost)}</dd></div><div><dt>場地與設備成本</dt><dd>{money(summary.fixedCost)}</dd></div><div><dt>淨利潤</dt><dd>{summary.profit === null ? '待補成本' : money(summary.profit)}</dd></div></dl><p className={s.hint}>{summary.missingCosts ? `${summary.missingCosts} 筆尚未填商品成本，目前無法確認淨利潤。` : '範例計算：總收入 − 商品成本 − 場地與設備成本。'} 不以固定比例推估。</p></Card><Card title="設備與準備"><p className={s.hint}>自備展示架、桌布與延長線。範例固定成本 NT$300 已合併場地與設備，不重複計入。</p></Card></>}
+    <p className={s.hint}>本頁為單場基礎回顧；跨場次分析與完整報表請至正式版查看。</p>
+  </div>{photo && <PhotoDialog photo={photo} onClose={() => setPhoto(null)} />}</>;
 }
 
-export function ReviewPhone() {
-  const { activeMarket } = useDemo();
-  const [tab, setTab] = useState('summary');
-  const conversion = Math.round((activeMarket.deals / activeMarket.interactions) * 100);
-  return (
-    <PhoneFrame label="可操作的市集回顧與筆記">
-      <div className="demo-phone-page demo-review-page">
-        <DemoHeader eyebrow="一場一場，好好經營" title="單場回顧" />
-        <div className="demo-work-tabs" role="group" aria-label="切換回顧內容"><button type="button" aria-pressed={tab === 'summary'} onClick={() => setTab('summary')}>營運表現</button><button type="button" aria-pressed={tab === 'notes'} onClick={() => setTab('notes')}>市集筆記</button></div>
-        <section className="demo-summary-card"><StatusDot>營業中</StatusDot><small>{activeMarket.time}</small><strong>總營業額</strong><h3>{money(activeMarket.revenue)}</h3><div><span>估計淨利<b>{money(Math.round(activeMarket.revenue * .48))}</b></span><span>成交<b>{activeMarket.deals}</b></span></div></section>
-        {tab === 'summary' ? <section className="demo-performance-grid"><article><span>互動</span><strong>{activeMarket.interactions}</strong></article><article><span>轉換率</span><strong>{conversion}%</strong></article><p>完成成交後，這裡會立刻反映今天最新的數字。</p></section> : <section className="demo-large-note"><span>現場營運中</span><h4>市集筆記</h4><p>{activeMarket.note}</p><small>有些事不會出現在數字裡，但值得和這一場一起留下來。</small></section>}
-        <MiniNav active="review" />
-      </div>
-    </PhoneFrame>
-  );
-}
-
-export function PhotosPhone() {
-  const { sales } = useDemo();
-  const photoSales = sales.filter((sale) => sale.photo);
-  const [selected, setSelected] = useState(photoSales[0]?.id);
-  const selectedSale = photoSales.find((sale) => sale.id === selected) ?? photoSales[0];
-  return (
-    <PhoneFrame label="可操作的成交照片紀錄">
-      <div className="demo-phone-page demo-photos-page">
-        <DemoHeader eyebrow="本場紀錄" title="成交照片" />
-        <div className="demo-photo-count"><span>最近成交照片</span><strong>{photoSales.length} 筆已完成</strong></div>
-        {selectedSale && <article className="demo-featured-photo"><Image src={selectedSale.photo} alt={`${selectedSale.product} 成交照片`} width={640} height={480} sizes="360px" style={{ width: '100%', height: 'auto' }} /><div><strong>{selectedSale.product}</strong><b>{money(selectedSale.amount)}</b><small>{selectedSale.time}・{selectedSale.payment}</small></div></article>}
-        <div className="demo-photo-thumbs" aria-label="選擇成交照片">{photoSales.map((sale) => <button type="button" key={sale.id} aria-pressed={sale.id === selectedSale.id} onClick={() => setSelected(sale.id)}><Image src={sale.photo} alt={sale.product} width={120} height={90} style={{ width: '100%', height: '100%' }} /></button>)}</div>
-        <p className="demo-data-note">點一張照片，直接看到那筆成交賣出了什麼。</p>
-      </div>
-    </PhoneFrame>
-  );
-}
-
-export function AnalysisPhone() {
-  const { markets } = useDemo();
-  const [tab, setTab] = useState('products');
-  const [range, setRange] = useState('all');
-  const endedMarkets = markets.filter((market) => market.status === 'ended');
-  const visibleMarkets = range === 'recent' ? endedMarkets.slice(0, 3) : range === 'single' ? endedMarkets.slice(0, 1) : endedMarkets;
-  const totalRevenue = visibleMarkets.reduce((sum, market) => sum + market.revenue, 0);
-  return (
-    <PhoneFrame label="可操作的商品與市集分析">
-      <div className="demo-phone-page demo-analysis-page">
-        <DemoHeader eyebrow="營運決策" title="分析" />
-        <div className="demo-analysis-range" aria-label="分析範圍">{[['all', '全部'], ['recent', '最近 3 場'], ['single', '單一市集']].map(([id, label]) => <button key={id} type="button" aria-pressed={range === id} onClick={() => setRange(id)}>{label}</button>)}</div>
-        <div className="demo-work-tabs" role="group" aria-label="切換分析內容"><button type="button" aria-pressed={tab === 'summary'} onClick={() => setTab('summary')}>摘要</button><button type="button" aria-pressed={tab === 'products'} onClick={() => setTab('products')}>商品</button></div>
-        {tab === 'products' ? <><div className="demo-product-highlights">{productHighlights.map((item) => <article key={item.label} data-tone={item.tone}><span>{item.label}</span><strong>{item.value}</strong><small>{item.detail}</small></article>)}</div><section className="demo-insight-lock"><span>資料持續累積</span><h4>商品搭配分析還需要更多資料</h4><p>目前範圍 11 場，累積至 15 場即可解鎖更進一步的組合觀察。</p></section></> : <><section className="demo-total-card"><span>已結束市集總營收</span><strong>{money(totalRevenue)}</strong><small>依照目前選擇範圍計算</small></section><div className="demo-mini-bars">{visibleMarkets.slice(0, 5).map((market) => <div key={market.id}><span>{market.name}</span><i style={{ '--bar': `${Math.min(100, Math.max(18, Math.round(market.revenue / 200)))}%` }} /><b>{money(market.revenue)}</b></div>)}</div></>}
-      </div>
-    </PhoneFrame>
-  );
-}
-
-export function TeamPhone() {
-  const { activities, sales } = useDemo();
-  const [tab, setTab] = useState('members');
-  return (
-    <PhoneFrame label="可操作的 Team 共同紀錄">
-      <div className="demo-phone-page demo-team-page">
-        <DemoHeader eyebrow="一起顧好現場" title="Team" />
-        <div className="demo-work-tabs" role="group" aria-label="切換 Team 資料"><button type="button" aria-pressed={tab === 'members'} onClick={() => setTab('members')}>成員</button><button type="button" aria-pressed={tab === 'records'} onClick={() => setTab('records')}>成交紀錄</button><button type="button" aria-pressed={tab === 'photos'} onClick={() => setTab('photos')}>成交照片</button></div>
-        {tab === 'members' && <section className="demo-members"><p>這一場的夥伴</p>{teamMembers.map((member, index) => <article key={member}><span>{index === 0 ? '葵' : '妳'}</span><div><strong>{member}</strong><small>{index === 0 ? '協助現場銷售與紀錄' : '掌握完整市集紀錄'}</small></div></article>)}<div className="demo-team-boundary">共同完成現場工作；不拆分個別夥伴業績。</div></section>}
-        {tab === 'records' && <section className="demo-recent-card"><h4>完整成交明細</h4>{activities.filter((activity) => activity.type === 'sale').slice(0, 5).map((activity) => <article key={activity.id}><strong>{activity.label}</strong><small>{activity.time}・{activity.detail}</small></article>)}</section>}
-        {tab === 'photos' && <div className="demo-team-photo-grid">{sales.filter((sale) => sale.photo).map((sale) => <article key={sale.id}><Image src={sale.photo} alt={sale.product} width={240} height={180} style={{ width: '100%', height: 'auto' }} /><strong>{sale.product}</strong><small>{money(sale.amount)}</small></article>)}</div>}
-      </div>
-    </PhoneFrame>
-  );
+function PhotoDialog({ photo, onClose }) {
+  const dialog = useRef(null); const close = useRef(null); const { sale, opener } = photo;
+  useEffect(() => {
+    const element = dialog.current;
+    element.showModal(); close.current?.focus();
+    return () => { element.close(); opener?.focus({ preventScroll: true }); };
+  }, [opener]);
+  return <dialog ref={dialog} className={s.photoDialog} aria-labelledby="demo-photo-title" onKeyDown={event => { if (event.key === 'Escape') { event.preventDefault(); dialog.current.close(); } }} onClose={() => { if (!dialog.current?.open) onClose(); }}>
+    <div className={s.rowHeading}><h4 id="demo-photo-title">{sale.name}</h4><button ref={close} type="button" className={s.secondary} onClick={() => dialog.current.close()}>關閉 <span aria-hidden="true">×</span></button></div>
+    <Image src={`/product/formal/generated/${sale.photo}-upload.jpg`} alt={`${sale.name}的合成範例商品照片`} width={1200} height={1200} sizes="(max-width: 640px) 85vw, 560px" />
+    <p>{money(sale.amount)} · {sale.payment} · {sale.time}</p><p className={s.hint}>合成範例圖片，非真實客戶成交。</p>
+  </dialog>;
 }

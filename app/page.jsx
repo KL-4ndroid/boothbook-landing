@@ -2,7 +2,7 @@ import Image from 'next/image';
 
 import { InteractiveDemoTheatre } from '@/components/landing-demo/LandingDemo';
 
-const DEMO_URL = 'https://markit-app-mocha.vercel.app/demo';
+const PRODUCT_URL = 'https://markit-app-mocha.vercel.app/';
 
 const painPoints = [
   ['現場沒有多一雙手', '忙著招呼、包裝與收款時，很難再逐筆整理完整紀錄。'],
@@ -76,7 +76,7 @@ export default function Home() {
           <nav className="desktop-nav" aria-label="主要導覽">
             <a href="#why">為什麼 Féria</a><a href="#flow">出攤流程</a><a href="#demo">產品體驗</a><a href="#plans">方案方向</a>
           </nav>
-          <a className="button button-dark header-cta" href={DEMO_URL} target="_blank" rel="noopener noreferrer">體驗 Demo <ExternalArrow /></a>
+          <a className="button button-dark header-cta" href="#demo">體驗 Demo <span aria-hidden="true">↓</span></a>
         </div>
       </header>
 
@@ -87,7 +87,7 @@ export default function Home() {
               <p className="kicker">FÉRIA · MARKET DAY NOTES</p>
               <h1 id="hero-title"><span className="hero-display" aria-hidden="true">MADE FOR<br />MARKET DAYS</span><span className="hero-title-zh">每一次出攤，<br />都值得留下來。</span></h1>
               <p className="hero-lead">Féria 把現場成交、市集筆記與營運回顧，整理成小品牌真正看得懂的經營日常。</p>
-              <div className="hero-actions"><a className="button button-dark" href="#demo">體驗互動 Demo <ExternalArrow /></a><a className="button button-ghost" href="#flow">看看出攤流程 <span aria-hidden="true">↓</span></a></div>
+              <div className="hero-actions"><a className="button button-dark" href="#demo">體驗互動 Demo <span aria-hidden="true">↓</span></a><a className="button button-ghost" href="#flow">看看出攤流程 <span aria-hidden="true">↓</span></a></div>
               <p className="demo-note">範例資料 · 不需註冊 · 可直接操作</p>
             </div>
             <picture className="hero-media">
@@ -122,9 +122,8 @@ export default function Home() {
         </section>
 
         <section id="demo" className="demo-theatre section-band" aria-labelledby="demo-title">
-          <div className="page-shell"><div className="demo-theatre-heading"><p className="section-eyebrow">INTERACTIVE DEMO</p><h2 id="demo-title">現在，走進一次完整的出攤體驗。</h2><p>從安排、現場、成交到回顧，使用範例品牌與模擬資料親手走過一次。</p></div>
+          <div className="page-shell"><div className="demo-theatre-heading"><p className="section-eyebrow">INTERACTIVE DEMO</p><h2 id="demo-title">先試一筆，<br />再看看這場的變化。</h2><p>不必先註冊。用範例資料體驗安排、現場、成交與回顧，看看 Féria 如何把一場市集接起來。</p></div>
             <InteractiveDemoTheatre />
-            <a className="button button-dark" href={DEMO_URL} target="_blank" rel="noopener noreferrer">開啟完整 Demo <ExternalArrow /></a>
           </div>
         </section>
 
@@ -137,11 +136,11 @@ export default function Home() {
         <section id="plans" className="plans-section section-band" aria-labelledby="plans-title">
           <div className="page-shell"><div className="plans-heading"><p className="section-eyebrow">方案方向</p><h2 id="plans-title">從記下第一場，<br />到和夥伴一起營運。</h2><p>以下為產品方向概念，不是目前可付款購買的方案。<br />付費方案、價格與正式開通時程，將於上線前公布。</p></div>
             <div className="plan-grid">{plans.map((plan) => <article key={plan.name} className={`plan-card ${plan.featured ? 'plan-featured' : ''}`}><span className="plan-label">{plan.label}</span><h3>{plan.name}</h3><p>{plan.description}</p><ul>{plan.details.map((detail) => <li key={detail}>{detail}</li>)}</ul></article>)}</div>
-            <a className="button button-dark" href={DEMO_URL} target="_blank" rel="noopener noreferrer">先從公開 Demo 看看 <ExternalArrow /></a>
+            <a className="button button-dark" href="#demo">先體驗基礎 Demo <span aria-hidden="true">↑</span></a>
           </div>
         </section>
 
-        <section className="final-cta section-band" aria-labelledby="final-title"><div className="page-shell final-cta-layout"><div><p className="section-eyebrow">YOUR NEXT MARKET DAY</p><h2 id="final-title">讓下一次出攤，<br />留下更多可以帶走的東西。</h2></div><div><p>先用範例資料走過一次，看看 Féria 是否適合妳的出攤方式。</p><a className="button button-light" href={DEMO_URL} target="_blank" rel="noopener noreferrer">先體驗 Féria Demo <ExternalArrow /></a></div></div></section>
+        <section className="final-cta section-band" aria-labelledby="final-title"><div className="page-shell final-cta-layout"><div><p className="section-eyebrow">YOUR NEXT MARKET DAY</p><h2 id="final-title">讓下一次出攤，<br />留下更多可以帶走的東西。</h2></div><div><p>體驗過後，換成你的品牌。前往正式版登入或建立帳號，開始記下真正的第一場。</p><a className="button button-light" href={PRODUCT_URL} target="_blank" rel="noopener noreferrer">前往正式版開始使用 <ExternalArrow /><span className="demo-sr-only">（另開頁面）</span></a></div></div></section>
       </main>
 
       <footer className="site-footer"><div className="page-shell footer-grid"><div className="footer-brand"><Image src="/logo.svg" alt="" width={42} height={42} /><div><strong>Féria</strong><p>為市集品牌打造的營運工具。</p></div></div><nav aria-label="頁尾導覽"><a href="#why">為什麼 Féria</a><a href="#flow">出攤流程</a><a href="#demo">產品體驗</a><a href="#plans">方案方向</a></nav><p className="copyright">© 2026 Féria · 出攤筆記</p></div></footer>

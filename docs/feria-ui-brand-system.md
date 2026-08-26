@@ -1,6 +1,6 @@
 # Féria Landing Brand System
 
-Updated: 2026-08-24
+Updated: 2026-08-26 (embedded-demo slice)
 
 ## Position
 
@@ -38,7 +38,7 @@ The homepage follows one fixed story:
 5. Three real-screen product proofs.
 6. One shared-state interactive demo theatre.
 7. Short supporting features and plan direction.
-8. A final public-demo CTA.
+8. A final official-product CTA, after the visitor has had an opportunity to try the demo.
 
 Do not restore parallel, full-height feature demos. Supporting capabilities must not
 compete with the main interactive theatre.
@@ -95,15 +95,15 @@ characters onto their own line for scale alone.
 - Supporting content: 16px.
 - Plan cards: 20px, consistent across all three plans.
 - Pills and status labels may use full rounding.
-- The interactive phone shell is an intentional device exception and keeps its
-  physical 42–48px radius.
+- The interactive work area uses a restrained 24–32px desktop frame, with a lighter
+  18–24px mobile frame and natural page scrolling on small screens.
 - Shadows are low contrast and reserved for real product media and device shells.
 
 ## Interactive Demo
 
 - The page contains one main demo theatre with `安排`, `現場`, `成交`, and `回顧`
   tabs.
-- `LandingDemoProvider` wraps only that theatre so all four stages share state.
+- `InteractiveDemoTheatre` owns one reducer and context, scoped to that theatre.
 - Only one main phone is mounted at a time; changing stage must not reset shared
   market, interaction, or sale data.
 - Tabs support click, Tab focus, arrow keys, Home, and End. Visible focus and
@@ -122,15 +122,19 @@ sticky header, all controls have visible focus, and mobile targets remain usable
 
 ## Product Truth
 
-- Use only public fake-data demo screenshots and sample data.
+- Use sample data and either existing public-demo screenshots or explicitly authorized
+  formal test-account captures. Never use customer/account identifiers. Unresolved
+  photo rights and product-photo mismatches remain blocked for public use.
 - Féria covers market planning, live operations, quick sales, market notes, sale
   photos, and operational review.
 - Free, Pro, and Team are product directions, not currently purchasable plans.
 - Team supports shared on-site recording; it does not split individual partner
   sales performance.
 - Analysis must say when there is not enough data to draw a conclusion.
-- The only public conversion destination is the no-registration demo until a real
-  signup or waitlist destination is approved.
+- Header and Hero lead to the native `#demo`. After the demo and in the final CTA,
+  use the known official product root, labeled `前往正式版開始使用`. Do not label it
+  a direct signup link until the guest registration flow is verified. No `/signup`
+  route, waitlist, payment, demo-data migration, or tracking service is invented.
 - Product `@3x` images must preserve the same CSS composition as their 382×826 1x
   counterparts. Higher DPR may add pixels, but must not enlarge the interface.
 
